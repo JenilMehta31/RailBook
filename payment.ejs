@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment - RailBook</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); /* Vibrant gradient */
+      min-height: 100vh;
+      color: #1e293b;
+    }
+
+    /* Navbar */
+    .navbar {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+      padding: 1rem 2rem;
+      position: relative;
+      z-index: 10;
+    }
+    .nav-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .logo {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: #2c3e50;
+      margin: 0;
+      text-decoration: none;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      font-weight: 500;
+    }
+    .nav-links span {
+      color: #000000; /* Explicit black color */
+      white-space: nowrap; /* Force 1 line */
+    }
+    .nav-links a { color: #e74c3c; text-decoration: none; }
+
+    /* Layout */
+    .premium-container {
+      max-width: 1100px;
+      margin: 3rem auto;
+      padding: 0 2rem;
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 2.5rem;
+      align-items: start;
+    }
+
+    /* Cards */
+    .premium-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 2.5rem;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15); /* deeper shadow */
+      border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+
+    /* Headers */
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 0.5rem;
+    }
+    .section-subtitle {
+      color: #64748b;
+      font-size: 0.95rem;
+      font-weight: 500;
+      margin-bottom: 2rem;
+    }
+
+    /* Payment Methods Grid */
+    .payment-methods {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+    }
+    .method-card {
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 1rem;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.2s ease-in-out;
+      background: #f8fafc;
+      user-select: none;
+    }
+    .method-card input[type="radio"] {
+      display: none;
+    }
+    .method-card svg {
+      width: 32px;
+      height: 32px;
+      margin-bottom: 0.75rem;
+      fill: #64748b;
+      transition: all 0.2s ease;
+    }
+    .method-card .method-label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #475569;
+    }
+    
+    /* Active State for Methods */
+    .method-card input[type="radio"]:checked + .method-content {
+      /* Targeting inner content is an option, but we can just use :has selector or standard JS */
+    }
+    .method-card.active {
+      border-color: #667eea;
+      background: #f0f4ff;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.15);
+      transform: translateY(-2px);
+    }
+    .method-card.active svg {
+      fill: #667eea;
+    }
+    .method-card.active .method-label {
+      color: #667eea;
+    }
+
+    /* Form Fields */
+    .p-form-group {
+      margin-bottom: 1.5rem;
+    }
+    .p-form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: #334155;
+    }
+    .p-input {
+      width: 100%;
+      padding: 0.9rem 1.2rem;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-family: inherit;
+      color: #1e293b;
+      background: #f8fafc;
+      transition: all 0.2s;
+    }
+    .p-input:focus {
+      outline: none;
+      border-color: #667eea;
+      background: #ffffff;
+      box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    }
+    .p-input::placeholder {
+      color: #94a3b8;
+    }
+    .row-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    /* Dynamic Form Sections */
+    .payment-form-section {
+      display: none;
+      animation: fadeIn 0.4s ease;
+    }
+    .payment-form-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Right Sidebar (Summary) */
+    .summary-card {
+      position: sticky;
+      top: 2rem;
+      padding: 0;
+      overflow: hidden;
+    }
+    .summary-header {
+      background: #f8fafc;
+      padding: 2rem;
+      border-bottom: 1px dashed #cbd5e1;
+    }
+    .summary-body {
+      padding: 2rem;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: #64748b;
+    }
+    .summary-row strong {
+      color: #0f172a;
+      font-weight: 700;
+    }
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 1.5rem;
+      margin-top: 1.5rem;
+      border-top: 1px solid #e2e8f0;
+    }
+    .total-row span {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #334155;
+    }
+    .total-row .amount {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: #667eea;
+    }
+
+    /* Trust Badge */
+    .trust-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 1rem;
+      background: #f8fafc;
+      border-radius: 8px;
+      margin-bottom: 2rem;
+      border: 1px solid #e2e8f0;
+    }
+    .trust-badge svg {
+      fill: #10b981;
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+    .trust-text p {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #334155;
+      margin: 0;
+    }
+    .trust-text span {
+      display: block;
+      font-size: 0.75rem;
+      color: #64748b;
+      margin-top: 0.2rem;
+    }
+
+    /* Buttons */
+    .btn-gradient {
+      width: 100%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 1.2rem;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 6px 15px rgba(102, 126, 234, 0.3);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .btn-gradient:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+    }
+    .btn-gradient:disabled {
+      background: #cbd5e1;
+      box-shadow: none;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .btn-cancel-return {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: #f1f5f9;
+      color: #475569;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 0.6rem 1.2rem;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: all 0.2s;
+      border: 1px solid #e2e8f0;
+      white-space: nowrap; /* Force one line */
+    }
+    .btn-cancel-return:hover {
+      background: #e2e8f0;
+      color: #1e293b;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+  </style>
+</head>
+<body style="background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('/images/payment-bg.jpg') no-repeat center center fixed; background-size: cover; min-height: 100vh;">
+  <nav class="navbar">
+    <div class="nav-container">
+      <h1 class="logo">🚂 RailBook</h1>
+      <div class="nav-links">
+        <span>Welcome, <%= user.username ? user.username : user.email %></span>
+        <a href="/logout">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="premium-container">
+    <!-- LEFT COLUMN - PAYMENT FORM -->
+    <div class="premium-card">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem;">
+        <div>
+          <h2 class="section-title" style="margin-bottom: 0.4rem;">Payment Details</h2>
+          <p class="section-subtitle" style="margin-bottom: 0;">Select your preferred payment method to complete the booking.</p>
+        </div>
+        <a href="/search" class="btn-cancel-return">← Cancel & Return</a>
+      </div>
+
+      <form id="paymentForm">
+        <!-- Payment Methods selection -->
+        <div class="payment-methods">
+          <label class="method-card active" onclick="selectMethod('credit_card')">
+            <input type="radio" name="paymentMethod" value="credit_card" checked>
+            <div class="method-content">
+              <!-- SVG Credit Card -->
+              <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg>
+              <span class="method-label">Credit Card</span>
+            </div>
+          </label>
+
+          <label class="method-card" onclick="selectMethod('debit_card')">
+            <input type="radio" name="paymentMethod" value="debit_card">
+            <div class="method-content">
+              <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg>
+              <span class="method-label">Debit Card</span>
+            </div>
+          </label>
+
+          <label class="method-card" onclick="selectMethod('upi')">
+            <input type="radio" name="paymentMethod" value="upi">
+            <div class="method-content">
+              <!-- SVG Phone/Mobile -->
+              <svg viewBox="0 0 24 24"><path d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/></svg>
+              <span class="method-label">UPI App</span>
+            </div>
+          </label>
+
+          <label class="method-card" onclick="selectMethod('net_banking')">
+            <input type="radio" name="paymentMethod" value="net_banking">
+            <div class="method-content">
+              <!-- SVG Bank -->
+              <svg viewBox="0 0 24 24"><path d="M11.5 1L2 6v2h19V6l-9.5-5zM2 22h19v-3H2v3zm2-5h3V9H4v8zm6 0h3V9h-3v8zm6 0h3V9h-3v8z"/></svg>
+              <span class="method-label">Net Banking</span>
+            </div>
+          </label>
+        </div>
+
+        <!-- 1. Card Input Details -->
+        <div id="cardDetails" class="payment-form-section active">
+          <div class="p-form-group">
+            <label for="cardName">Cardholder Name</label>
+            <input type="text" id="cardName" class="p-input" placeholder="Name as it appears on your card">
+          </div>
+
+          <div class="p-form-group">
+            <label for="cardNumber">Card Number</label>
+            <input type="text" id="cardNumber" class="p-input" placeholder="0000 0000 0000 0000" maxlength="19">
+          </div>
+
+          <div class="row-inputs">
+            <div class="p-form-group">
+              <label for="cardExpiry">Valid Thru</label>
+              <input type="text" id="cardExpiry" class="p-input" placeholder="MM/YY" maxlength="5">
+            </div>
+
+            <div class="p-form-group">
+              <label for="cardCVV">CVV / CVC</label>
+              <input type="password" id="cardCVV" class="p-input" placeholder="123" maxlength="3">
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. UPI Details -->
+        <div id="upiDetails" class="payment-form-section">
+          <div class="p-form-group">
+            <label for="upiId">Virtual Payment Address (UPI ID)</label>
+            <input type="text" id="upiId" class="p-input" placeholder="username@bank">
+          </div>
+          <p style="color: #64748b; font-size: 0.85rem; line-height: 1.5; margin-top: 0.5rem;">
+            A payment request will be sent to your UPI app. Please open your app (GPay, PhonePe, Paytm, etc.) and approve the transaction.
+          </p>
+        </div>
+
+        <!-- 3. Net Banking Details -->
+        <div id="netBankingDetails" class="payment-form-section">
+          <div class="p-form-group">
+            <label for="bankName">Select Your Bank</label>
+            <select id="bankName" class="p-input">
+              <option value="">-- Choose Bank --</option>
+              <option value="HDFC">HDFC Bank</option>
+              <option value="ICICI">ICICI Bank</option>
+              <option value="SBI">State Bank of India</option>
+              <option value="Axis">Axis Bank</option>
+              <option value="PNB">Punjab National Bank</option>
+              <option value="BOB">Bank of Baroda</option>
+            </select>
+          </div>
+          <p style="color: #64748b; font-size: 0.85rem; line-height: 1.5; margin-top: 0.5rem;">
+            You will be securely redirected to your bank's portal to complete authorization.
+          </p>
+        </div>
+
+      </form>
+    </div>
+
+    <!-- RIGHT COLUMN - SUMMARY -->
+    <div>
+      <div class="premium-card summary-card">
+        <div class="summary-header">
+          <h3 style="font-size: 1.2rem; margin-bottom: 0.3rem;">Order Summary</h3>
+          <p style="color: #64748b; font-size: 0.85rem;">Booking ID: #<%= bookingId %></p>
+        </div>
+        
+        <div class="summary-body">
+          <div class="trust-badge">
+            <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
+            <div class="trust-text">
+              <p>100% Secure Payment</p>
+              <span>Encrypted processing. No details saved.</span>
+            </div>
+          </div>
+
+          <div class="summary-row">
+            <span>Base Fare</span>
+            <strong>₹<%= baseAmount %></strong>
+          </div>
+          <% if (mealAmount > 0) { %>
+          <div class="summary-row">
+            <span>Meal Charges</span>
+            <strong>₹<%= mealAmount %></strong>
+          </div>
+          <% } %>
+          <% if (gstAmount > 0) { %>
+          <div class="summary-row">
+            <span>Taxes & Fees (GST)</span>
+            <strong>₹<%= gstAmount %></strong>
+          </div>
+          <% } else { %>
+          <div class="summary-row">
+            <span>Taxes & Fees</span>
+            <strong style="color: #10b981;">Free</strong>
+          </div>
+          <% } %>
+
+          <div class="total-row">
+            <span>Amount Due</span>
+            <span class="amount">₹<%= totalAmount %></span>
+          </div>
+
+          <button type="submit" form="paymentForm" class="btn-gradient" style="margin-top: 1.5rem;">
+            Pay Now
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="M12 5l7 7-7 7"></path></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const bookingId = '<%= bookingId %>';
+    const totalAmount = <%= totalAmount %>;
+
+    function selectMethod(method) {
+      // Manage Active Classes for the Cards UI
+      document.querySelectorAll('.method-card').forEach(el => el.classList.remove('active'));
+      const activeRadio = document.querySelector(`input[value="${method}"]`);
+      activeRadio.checked = true;
+      activeRadio.closest('.method-card').classList.add('active');
+
+      // Manage Sections
+      document.querySelectorAll('.payment-form-section').forEach(el => el.classList.remove('active'));
+      if (method === 'credit_card' || method === 'debit_card') {
+        document.getElementById('cardDetails').classList.add('active');
+      } else if (method === 'upi') {
+        document.getElementById('upiDetails').classList.add('active');
+      } else if (method === 'net_banking') {
+        document.getElementById('netBankingDetails').classList.add('active');
+      }
+    }
+
+    // Initialize with credit card as default active
+    selectMethod('credit_card');
+
+    // Input Validations & Masking
+    document.getElementById('cardNumber').addEventListener('input', function() {
+      this.value = this.value.replace(/\D/g, '').replace(/(\d{4})(?=\d)/g, '$1 ').trim();
+    });
+
+    let cvvTimer;
+    document.getElementById('cardCVV').addEventListener('input', function() {
+      this.value = this.value.replace(/\D/g, '');
+      
+      // Temporarily reveal as text while typing
+      this.type = 'text';
+      
+      clearTimeout(cvvTimer);
+      cvvTimer = setTimeout(() => {
+        this.type = 'password';
+      }, 500);
+    });
+
+    document.getElementById('cardExpiry').addEventListener('input', function() {
+      let value = this.value.replace(/\D/g, '');
+      if (value.length >= 2) {
+        value = value.substring(0, 2) + '/' + value.substring(2, 4);
+      }
+      this.value = value;
+    });
+
+    // Form Submission Overrides
+    document.getElementById('paymentForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const method = document.querySelector('input[name="paymentMethod"]:checked')?.value;
+
+      if (!method) {
+        alert('Please select a payment method');
+        return;
+      }
+
+      if (method === 'credit_card' || method === 'debit_card') {
+        const cardNumber = document.getElementById('cardNumber').value.replace(/\s/g, '');
+        const cardCVV = document.getElementById('cardCVV').value;
+        const cardName = document.getElementById('cardName').value;
+        const cardExpiry = document.getElementById('cardExpiry').value;
+
+        if (!cardNumber || !cardCVV || !cardName || !cardExpiry) {
+          alert('Please fill all card details');
+          return;
+        }
+
+        const [expMonth, expYear] = cardExpiry.split('/').map(Number);
+        if (isNaN(expMonth) || expMonth < 1 || expMonth > 12) {
+          alert('Invalid expiry month. Must be between 01 and 12.');
+          return;
+        }
+        if (isNaN(expYear) || expYear < 26) {
+          alert('Invalid expiry year. Must be 2026 or later.');
+          return;
+        }
+
+        if (cardNumber.length !== 16) {
+          alert('Card number must be 16 digits.');
+          return;
+        }
+
+        if (cardCVV.length !== 3) {
+          alert('CVV must be 3 digits.');
+          return;
+        }
+      } else if (method === 'upi') {
+        const upiId = document.getElementById('upiId').value;
+        if (!upiId) {
+          alert('Please enter UPI ID');
+          return;
+        }
+      } else if (method === 'net_banking') {
+        const bankName = document.getElementById('bankName').value;
+        if (!bankName) {
+          alert('Please select a bank');
+          return;
+        }
+      }
+
+      processPayment(method);
+    });
+
+    function processPayment(paymentMethod) {
+      const button = document.querySelector('button[type="submit"]');
+      const originalText = button.innerHTML;
+      
+      button.disabled = true;
+      button.innerHTML = 'Processing... <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="spin"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>';
+      
+      // Inject spin style locally if not present
+      if (!document.getElementById('spinStyle')) {
+        const style = document.createElement('style');
+        style.id = 'spinStyle';
+        style.innerHTML = '@keyframes spinner { to {transform: rotate(360deg);} } .spin { animation: spinner 1s linear infinite; }';
+        document.head.appendChild(style);
+      }
+
+      fetch('/process-payment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          bookingId, 
+          paymentMethod, 
+          amount: totalAmount 
+        })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          window.location.href = `/confirmation/${bookingId}`;
+        } else {
+          alert('Payment failed: ' + (data.error || 'Unknown error'));
+          button.disabled = false;
+          button.innerHTML = originalText;
+        }
+      })
+      .catch(err => {
+        console.error(err);
+        alert('Error processing payment: ' + err.message);
+        button.disabled = false;
+        button.innerHTML = originalText;
+      });
+    }
+  </script>
+</body>
+</html>

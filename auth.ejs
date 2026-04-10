@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Authentication - Railway Management System</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/auth.css">
+  <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="logo-section">
+        <a href="/login" style="text-decoration:none;">
+          <h1 class="logo" style="margin:0;">🚂 RailBook</h1>
+        </a>
+        <div class="tagline">Safety | Security | Punctuality</div>
+      </div>
+
+      <div class="nav-right">
+        <div class="live-clock">
+          <div class="clock-time" id="liveTime">00:00:00</div>
+          <div class="clock-date" id="liveDate">Loading...</div>
+        </div>
+
+        <div class="nav-links">
+            <!-- Simplified nav link for combined page -->
+            <a href="/login">Home</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Wrapping everything in .auth-wrapper to apply the display flex layout without changing global style -->
+  <div class="auth-wrapper">
+    <div class="auth-container <%= mode === 'register' ? 'active' : '' %>">
+      <!-- Login Form Box -->
+      <div class="form-box login">
+        <form action="/login" method="POST">
+          <h1>Login</h1>
+          <!-- Dynamic System Messages (e.g. Invalid credentials, redirect info) -->
+          <% if (message && mode === 'login') { %>
+            <div style="background: #fee; color: #c33; padding: 10px; border-radius: 5px; margin: 15px 0 0 0; text-align: center; font-size: 14px;">
+              <%= message %>
+            </div>
+          <% } %>
+          <% if (message && mode === 'login' && message.includes('successful')) { %>
+             <div style="background: #d4edda; color: #155724; padding: 10px; border-radius: 5px; margin: 15px 0 0 0; text-align: center; font-size: 14px;">
+              <%= message %>
+            </div>
+          <% } %>
+
+          <div class="input-box">
+            <input type="email" id="email" name="email" placeholder="Email Address" required>
+            <i class='bx bxs-envelope'></i>
+          </div>
+          <div class="input-box">
+            <input type="password" id="password" name="password" placeholder="Password" required>
+            <i class='bx bxs-lock-alt'></i>
+          </div>
+          <button type="submit" class="btn" style="margin-top: 15px;">Login</button>
+          
+          <div style="margin-top: 30px; color: var(--text-light, #7f8c8d);">
+            <strong style="font-size: 16px; color: var(--primary-color);">🚂 RailBook</strong>
+            <p style="font-size: 13px; margin-top: 5px;">Safety | Security | Punctuality</p>
+          </div>
+        </form>
+      </div>
+
+      <!-- Registration Form Box -->
+      <div class="form-box register">
+        <form action="/register" method="POST" id="registerForm">
+          <h1>Registration</h1>
+          <!-- Registration messages -->
+          <% if (message && mode === 'register') { %>
+            <% if (message.includes('successful')) { %>
+              <div style="background: #d4edda; color: #155724; padding: 10px; border-radius: 8px; margin: 15px 0 0 0; text-align: center; border: 1px solid #28a745; font-size: 14px;">
+                <strong><%= message %></strong>
+                <p style="margin-top: 5px; font-size: 12px;">Redirecting in <span id="countdown">3</span> seconds...</p>
+              </div>
+              <script>
+                let seconds = 3;
+                const cElement = document.getElementById('countdown');
+                const interval = setInterval(() => {
+                  seconds--;
+                  if (cElement) cElement.textContent = seconds;
+                  if (seconds <= 0) {
+                    clearInterval(interval);
+                    window.location.href = '/login';
+                  }
+                }, 1000);
+              </script>
+            <% } else { %>
+              <div style="background: #f8d7da; color: #721c24; padding: 10px; border-radius: 8px; margin: 15px 0 0 0; text-align: center; border: 1px solid #f5c6cb; font-size: 14px;">
+                <strong><%= message %></strong>
+              </div>
+            <% } %>
+          <% } %>
+
+          <div class="input-box">
+            <input type="email" id="reg-email" name="email" placeholder="Email Address" required>
+            <i class='bx bxs-envelope'></i>
+          </div>
+          <div class="input-box">
+            <input type="tel" id="mobile" name="mobile" placeholder="Mobile Number (10-digit)" pattern="[6-9][0-9]{9}" maxlength="10" title="Valid 10-digit Indian mobile number" required>
+            <i class='bx bxs-phone'></i>
+          </div>
+          <div class="input-box">
+            <input type="password" id="register-password" name="password" placeholder="Password (min 6 chars)" minlength="6" required>
+            <i class='bx bxs-lock-alt'></i>
+          </div>
+          <div class="input-box">
+             <input type="password" id="passwordConfirm" name="passwordConfirm" placeholder="Confirm Password" minlength="6" required>
+            <i class='bx bxs-lock-alt'></i>
+          </div>
+          <button type="submit" class="btn">Register</button>
+        </form>
+      </div>
+
+      <div class="toggle-box">
+        <div class="toggle-panel toggle-left">
+          <h1>Hello, Welcome!</h1>
+          <p>Don't have an account?</p>
+          <button class="btn register-btn">Register</button>
+        </div>
+
+        <div class="toggle-panel toggle-right">
+          <h1>Welcome Back!</h1>
+          <p>Already have an account?</p>
+          <button class="btn login-btn">Login</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/auth.js"></script>
+  <script>
+    function updateClock() {
+      const now = new Date();
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+      const timeEl = document.getElementById('liveTime');
+      if (timeEl) timeEl.textContent = `${hours}:${minutes}:${seconds}`;
+      const options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
+      const dateEl = document.getElementById('liveDate');
+      if (dateEl) dateEl.textContent = now.toLocaleDateString('en-IN', options);
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+  </script>
+</body>
+
+</html>

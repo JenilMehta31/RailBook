@@ -1,0 +1,2158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - RailBook</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', 'Segoe UI', sans-serif; }
+
+    /* ===== PROFILE BUTTON ===== */
+    .profile-btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: none;
+      color: white;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    .profile-btn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+    }
+
+    .profile-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* ===== PASSENGER MANAGER MODAL ===== */
+    .passenger-manager-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
+      z-index: 2000;
+      display: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .passenger-manager-overlay.active {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 1;
+    }
+
+    .passenger-manager {
+      background: white;
+      border-radius: 20px;
+      width: 90vw;
+      max-width: 1000px;
+      max-height: 85vh;
+      overflow: hidden;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+      transform: scale(0.9) translateY(20px);
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .passenger-manager-overlay.active .passenger-manager {
+      transform: scale(1) translateY(0);
+    }
+
+    /* Header */
+    .pm-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pm-header::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -10%;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+
+    .pm-header-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .pm-header h2 {
+      margin: 0 0 0.5rem 0;
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+    }
+
+    .pm-counter {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 0.4rem 1rem;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      backdrop-filter: blur(10px);
+    }
+
+    .pm-counter.limit-reached {
+      background: rgba(231, 76, 60, 0.3);
+      animation: pulse-warning 2s infinite;
+    }
+
+    @keyframes pulse-warning {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    .pm-close-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: white;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 1.5rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .pm-close-btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: rotate(90deg);
+    }
+
+    /* Body */
+    .pm-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 2rem;
+      background: #f8f9fa;
+    }
+
+    /* Add Passenger Button */
+    .add-passenger-btn {
+      width: 100%;
+      padding: 1.2rem;
+      background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      font-family: 'Poppins', sans-serif;
+      box-shadow: 0 4px 15px rgba(39, 174, 96, 0.3);
+    }
+
+    .add-passenger-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(39, 174, 96, 0.4);
+    }
+
+    .add-passenger-btn:disabled {
+      background: #bdc3c7;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .add-passenger-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    /* Warning Message */
+    .limit-warning {
+      background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+      color: white;
+      padding: 1rem 1.5rem;
+      border-radius: 12px;
+      margin-bottom: 1.5rem;
+      display: none;
+      align-items: center;
+      gap: 1rem;
+      font-weight: 600;
+      animation: slideIn 0.4s ease-out;
+    }
+
+    .limit-warning.active {
+      display: flex;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .limit-warning svg {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    /* Empty State */
+    .empty-state-passengers {
+      text-align: center;
+      padding: 4rem 2rem;
+      color: #7f8c8d;
+    }
+
+    .empty-state-passengers svg {
+      width: 80px;
+      height: 80px;
+      margin-bottom: 1rem;
+      opacity: 0.5;
+    }
+
+    .empty-state-passengers h3 {
+      color: #2c3e50;
+      margin-bottom: 0.5rem;
+    }
+
+    /* Passenger Cards */
+    .passengers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .passenger-card {
+      background: white;
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+      border: 2px solid transparent;
+      animation: cardFadeIn 0.5s ease-out backwards;
+    }
+
+    .passenger-card:nth-child(1) { animation-delay: 0.05s; }
+    .passenger-card:nth-child(2) { animation-delay: 0.1s; }
+    .passenger-card:nth-child(3) { animation-delay: 0.15s; }
+    .passenger-card:nth-child(4) { animation-delay: 0.2s; }
+    .passenger-card:nth-child(5) { animation-delay: 0.25s; }
+
+    @keyframes cardFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .passenger-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      transform: scaleY(0);
+      transition: transform 0.3s;
+    }
+
+    .passenger-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+      border-color: #667eea;
+    }
+
+    .passenger-card:hover::before {
+      transform: scaleY(1);
+    }
+
+    .passenger-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      margin-bottom: 1rem;
+    }
+
+    .passenger-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 1.3rem;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .passenger-name {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #2c3e50;
+      margin: 0.5rem 0 0.25rem 0;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .passenger-info {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .passenger-info-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .passenger-info-label {
+      font-size: 0.75rem;
+      color: #7f8c8d;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+    }
+
+    .passenger-info-value {
+      font-size: 0.95rem;
+      color: #2c3e50;
+      font-weight: 600;
+    }
+
+    .id-masked {
+      font-family: 'Courier New', monospace;
+      letter-spacing: 1px;
+    }
+
+    .passenger-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .btn-edit, .btn-delete {
+      flex: 1;
+      padding: 0.6rem;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+
+    .btn-edit {
+      background: #3498db;
+      color: white;
+    }
+
+    .btn-edit:hover {
+      background: #2980b9;
+      transform: translateY(-2px);
+    }
+
+    .btn-delete {
+      background: #e74c3c;
+      color: white;
+    }
+
+    .btn-delete:hover {
+      background: #c0392b;
+      transform: translateY(-2px);
+    }
+
+    .btn-edit svg, .btn-delete svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    /* Add/Edit Form */
+    .passenger-form-modal {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.9);
+      background: white;
+      border-radius: 16px;
+      width: 90%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+      z-index: 3000;
+      display: none;
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .passenger-form-modal.active {
+      display: block;
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .passenger-form-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 1.5rem;
+      border-radius: 16px 16px 0 0;
+    }
+
+    .passenger-form-header h3 {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.4rem;
+    }
+
+    .passenger-form-body {
+      padding: 2rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      color: #2c3e50;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 0.75rem;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color 0.3s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .btn-save, .btn-cancel {
+      flex: 1;
+      padding: 0.9rem;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .btn-save {
+      background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+      color: white;
+    }
+
+    .btn-save:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(39, 174, 96, 0.3);
+    }
+
+    .btn-cancel {
+      background: #ecf0f1;
+      color: #2c3e50;
+    }
+
+    .btn-cancel:hover {
+      background: #bdc3c7;
+    }
+
+    /* ===== Advanced Dashboard Themes ===== */
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+      color: #f8fafc;
+    }
+
+    /* Navbar to match search.ejs clean white style */
+    .navbar {
+      background: #fff !important;
+      backdrop-filter: none;
+      border-bottom: none;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1) !important;
+    }
+    .navbar .logo, .navbar .nav-links a { color: #2c3e50 !important; }
+    .navbar .nav-links span { color: #7f8c8d !important; }
+
+    /* ===== Hero Dashboard ===== */
+    .hero-dashboard {
+      text-align: center;
+      padding: 4rem 1rem 3rem;
+      position: relative;
+    }
+    .hero-dashboard h2 {
+      font-size: 3.5rem;
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 2px 12px rgba(0,0,0,0.15);
+      margin-bottom: 0.5rem;
+      letter-spacing: -1px;
+      animation: fadeInDown 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .hero-dashboard p {
+      color: rgba(255, 255, 255, 0.82);
+      font-size: 1.15rem;
+      animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.1s backwards;
+    }
+
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== Advanced Stats Grid ===== */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 3.5rem;
+      animation: fadeInUp 0.8s 0.2s backwards;
+    }
+    .stat-chip {
+      background: rgba(30, 41, 59, 0.4);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px;
+      padding: 1.5rem;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      transition: all 0.4s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-chip::after {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(circle at right top, rgba(255,255,255,0.05), transparent 60%);
+    }
+    .stat-chip:hover {
+      transform: translateY(-4px);
+      background: rgba(30, 41, 59, 0.6);
+      border-color: rgba(99, 102, 241, 0.3);
+      box-shadow: 0 10px 30px -10px rgba(99, 102, 241, 0.2);
+    }
+    .stat-label { font-size: 0.85rem; color: rgba(255,255,255,0.75); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+    .stat-value { font-size: 2.2rem; font-weight: 800; color: #f8fafc; font-family: 'Poppins', sans-serif; line-height: 1; }
+    .stat-trend { font-size: 0.85rem; color: #10b981; display: flex; align-items: center; gap: 4px; }
+    .stat-trend.bad { color: #f43f5e; }
+
+    /* ===== Premium Action Cards ===== */
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      margin-bottom: 4rem;
+    }
+    .action-card {
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(24px);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 24px;
+      padding: 2.5rem 2rem;
+      text-align: left;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+      animation: fadeInUp 0.8s 0.3s backwards;
+    }
+    .action-card:nth-child(2) { animation-delay: 0.4s; }
+    .action-card:nth-child(3) { animation-delay: 0.5s; }
+
+    .action-card::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(800px circle at 50% -20%, rgba(255,255,255,0.06), transparent 50%);
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .action-card:hover {
+      transform: translateY(-8px);
+      border-color: rgba(168, 85, 247, 0.4);
+      box-shadow: 0 20px 40px -15px rgba(168, 85, 247, 0.15);
+    }
+    .action-card:hover::before { opacity: 1; }
+
+    .action-icon {
+      width: 56px; height: 56px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(168, 85, 247, 0.15));
+      border: 1px solid rgba(168, 85, 247, 0.2);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 1.5rem;
+      color: #c084fc;
+      transition: all 0.4s;
+    }
+    .action-card:hover .action-icon {
+      transform: scale(1.1) rotate(5deg);
+      background: linear-gradient(135deg, #6366f1, #a855f7);
+      color: #fff;
+      box-shadow: 0 10px 20px -5px rgba(168, 85, 247, 0.4);
+    }
+
+    .action-card h3 {
+      color: #f8fafc;
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      transition: color 0.3s;
+    }
+    .action-card p {
+      color: rgba(255,255,255,0.72);
+      font-size: 0.95rem;
+      line-height: 1.6;
+      margin-bottom: 2rem;
+      flex-grow: 1;
+    }
+    .card-arrow {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      color: #c084fc;
+      font-weight: 600;
+      font-size: 0.9rem;
+      gap: 8px;
+    }
+    .card-arrow svg {
+      transition: transform 0.3s;
+    }
+    .action-card:hover .card-arrow svg {
+      transform: translateX(6px);
+    }
+
+    /* ===== Modern Panels ===== */
+    .panel {
+      display: none;
+      background: rgba(15, 23, 42, 0.7);
+      backdrop-filter: blur(24px);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 24px;
+      padding: 2.5rem;
+      margin-bottom: 3rem;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+      animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .panel.active { display: block; }
+    
+    .panel h3 {
+      color: #f8fafc;
+      font-size: 1.5rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .panel-close {
+      float: right;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      width: 40px; height: 40px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: rgba(255,255,255,0.7); font-size: 1.5rem;
+      cursor: pointer; transition: all 0.3s;
+      line-height: 1;
+    }
+    .panel-close:hover {
+      background: #f43f5e;
+      color: #fff;
+      border-color: #f43f5e;
+      transform: rotate(90deg);
+    }
+
+    /* ===== Booking Row ===== */
+    .booking-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto auto;
+      gap: 1.2rem;
+      align-items: center;
+      padding: 1rem 1.2rem;
+      border-radius: 10px;
+      margin-bottom: 0.75rem;
+      background: rgba(30, 41, 59, 0.4);
+      border-left: 4px solid #818cf8;
+      transition: all 0.25s;
+    }
+    .booking-row:hover {
+      background: rgba(30, 41, 59, 0.8);
+      transform: translateX(6px);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+    .booking-pnr {
+      font-family: 'Courier New', monospace;
+      font-weight: 700;
+      color: #a855f7;
+      font-size: 1rem;
+      background: rgba(168, 85, 247, 0.1);
+      padding: 0.3rem 0.65rem;
+      border-radius: 6px;
+    }
+    .booking-info { line-height: 1.5; }
+    .booking-info .train-name { font-weight: 600; color: #f8fafc; font-size: 1.1rem; }
+    .booking-info .route { font-size: 0.85rem; color: #cbd5e1; }
+
+    .status-badge {
+      padding: 0.3rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+    .status-confirmed { background: #d4edda; color: #155724; }
+    .status-pending   { background: #fff3cd; color: #856404; }
+    .status-cancelled { background: #f8d7da; color: #721c24; }
+    .status-expired   { background: #e2e3e5; color: #383d41; }
+
+    .btn-cancel-sm {
+      padding: 0.4rem 1rem;
+      background: #e74c3c;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+    .btn-cancel-sm:hover {
+      background: #c0392b;
+      transform: scale(1.05);
+    }
+    .btn-cancel-sm:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-view-sm {
+      padding: 0.4rem 1rem;
+      background: #3498db;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.25s;
+    }
+    .btn-view-sm:hover {
+      background: #2980b9;
+      transform: scale(1.05);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: #95a5a6;
+    }
+    .empty-state .empty-icon { font-size: 3rem; margin-bottom: 1rem; }
+    .empty-state p { font-size: 1rem; }
+
+    .loading-spinner {
+      text-align: center;
+      padding: 2rem;
+      color: #94a3b8;
+    }
+
+    /* ===== MANUAL MODAL & BUTTON ===== */
+    .manual-button {
+      position: fixed;
+      bottom: 100px;
+      right: 30px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+      border: 2px solid white;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(46, 204, 113, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      transition: all 0.3s;
+      z-index: 1000;
+    }
+    
+    .manual-button:hover {
+      transform: scale(1.1);
+      box-shadow: 0 6px 30px rgba(46, 204, 113, 0.9), 0 0 20px #2ecc71;
+    }
+    
+    .manual-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 1001;
+      display: none;
+      backdrop-filter: blur(3px);
+    }
+    .manual-overlay.active {
+      display: block;
+    }
+
+    .manual-modal {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 800px;
+      max-width: 95vw;
+      max-height: 85vh;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 12px 60px rgba(0, 0, 0, 0.3);
+      z-index: 1002;
+      display: none;
+      flex-direction: column;
+      animation: fadeInCenter 0.3s ease-out forwards;
+    }
+    .manual-modal.active {
+      display: flex;
+    }
+
+    .manual-header {
+      background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+      color: white;
+      padding: 1.2rem;
+      border-radius: 16px 16px 0 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .manual-header h4 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: white;
+    }
+    .manual-close {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 1.8rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .manual-content {
+      padding: 2rem;
+      overflow-y: auto;
+      flex: 1;
+      line-height: 1.6;
+      color: #2c3e50;
+      font-size: 0.95rem;
+    }
+
+    /* ===== CHATBOT STYLES ===== */
+    .chat-button {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: 2px solid white;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(102, 126, 234, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      transition: all 0.3s;
+      z-index: 1000;
+      animation: pulse-glow 2s infinite;
+    }
+    
+    @keyframes pulse-glow {
+      0% {
+        box-shadow: 0 0 0 0 rgba(102, 126, 234, 0.7), 0 4px 20px rgba(102, 126, 234, 0.6);
+      }
+      70% {
+        box-shadow: 0 0 0 15px rgba(102, 126, 234, 0), 0 4px 20px rgba(102, 126, 234, 0.6);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(102, 126, 234, 0), 0 4px 20px rgba(102, 126, 234, 0.6);
+      }
+    }
+    
+    .chat-button:hover {
+      transform: scale(1.1);
+      box-shadow: 0 6px 30px rgba(102, 126, 234, 0.9), 0 0 20px #667eea;
+      animation: none;
+    }
+    
+    .chat-button.active {
+      background: #e74c3c;
+      border-color: #ffb8b8;
+      animation: none;
+      box-shadow: 0 4px 20px rgba(231, 76, 60, 0.4);
+    }
+    
+    .chat-window {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 800px;
+      height: 80vh;
+      max-width: 95vw;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 12px 60px rgba(0, 0, 0, 0.3);
+      display: none;
+      flex-direction: column;
+      z-index: 1001;
+      animation: fadeInCenter 0.3s ease-out forwards;
+    }
+    
+    .chat-window.active {
+      display: flex;
+    }
+    
+    @keyframes fadeInCenter {
+      from {
+        opacity: 0;
+        transform: translate(-50%, -45%);
+      }
+      to {
+        opacity: 1;
+        transform: translate(-50%, -50%);
+      }
+    }
+    
+    .chat-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 1.2rem;
+      border-radius: 16px 16px 0 0;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+    
+    .chat-header-icon {
+      font-size: 24px;
+    }
+    
+    .chat-header-text h4 {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+    
+    .chat-header-text p {
+      margin: 0;
+      font-size: 0.8rem;
+      opacity: 0.9;
+    }
+    
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem;
+      background: #f8f9fa;
+    }
+    
+    .chat-message {
+      margin-bottom: 1rem;
+      display: flex;
+      gap: 0.8rem;
+      animation: messageIn 0.3s ease-out;
+    }
+    
+    @keyframes messageIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .chat-message.user {
+      flex-direction: row-reverse;
+    }
+    
+    .message-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    
+    .message-avatar.bot {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .message-avatar.user {
+      background: #3498db;
+    }
+    
+    .message-content {
+      max-width: 75%;
+      padding: 0.8rem 1rem;
+      border-radius: 12px;
+      line-height: 1.5;
+      font-size: 0.9rem;
+    }
+    
+    .chat-message.bot .message-content {
+      background: white;
+      color: #2c3e50;
+      border: 1px solid #e0e0e0;
+    }
+    
+    .chat-message.user .message-content {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    
+    .typing-indicator {
+      display: none;
+      padding: 0.8rem 1rem;
+      background: white;
+      border-radius: 12px;
+      width: fit-content;
+      border: 1px solid #e0e0e0;
+    }
+    
+    .typing-indicator.active {
+      display: block;
+    }
+    
+    .typing-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #667eea;
+      margin: 0 2px;
+      animation: typingBounce 1.4s infinite;
+    }
+    
+    .typing-dot:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+    
+    .typing-dot:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+    
+    @keyframes typingBounce {
+      0%, 60%, 100% {
+        transform: translateY(0);
+      }
+      30% {
+        transform: translateY(-10px);
+      }
+    }
+    
+    .chat-input-container {
+      padding: 1rem;
+      background: white;
+      border-radius: 0 0 16px 16px;
+      border-top: 1px solid #e0e0e0;
+    }
+    
+    .chat-input-wrapper {
+      display: flex;
+      gap: 0.5rem;
+    }
+    
+    .chat-input {
+      flex: 1;
+      padding: 0.8rem 1rem;
+      border: 1px solid #e0e0e0;
+      border-radius: 24px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+    
+    .chat-input:focus {
+      border-color: #667eea;
+    }
+    
+    .chat-send-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: none;
+      color: white;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s;
+    }
+    
+    .chat-send-btn:hover:not(:disabled) {
+      transform: scale(1.1);
+    }
+    
+    .chat-send-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 600px) {
+      .manual-button {
+        bottom: 90px;
+        right: 20px;
+      }
+      .booking-row {
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+      }
+      .action-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .chat-window {
+        width: 95vw;
+        height: 90vh;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+      }
+      
+      .chat-button {
+        bottom: 20px;
+        right: 20px;
+      }
+
+      .passengers-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body style="background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('/images/train-bg.jpg') no-repeat center center fixed; background-size: cover; min-height: 100vh;">
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="/home" style="text-decoration:none;"><h1 class="logo">🚂 RailBook</h1></a>
+      <div class="nav-links">
+        <a href="/home" style="font-weight:600;">Home</a>
+        <a href="/search">Book Tickets</a>
+        <span>Welcome, <%= user.username ? user.username : user.email %></span>
+        <div class="profile-menu-container" style="position: relative;">
+          <button class="profile-btn" onclick="toggleProfileDropdown()" title="Profile Menu">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+          </button>
+          <div id="profileDropdown" style="display: none; position: absolute; right: 0; top: 50px; background: white; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 200px; z-index: 1000; flex-direction: column;">
+            <button onclick="togglePassengerManager(); toggleProfileDropdown();" style="width: 100%; padding: 12px; text-align: left; background: none; border: none; border-bottom: 1px solid #f0f0f0; cursor: pointer; color: #2c3e50; font-weight: 600;">👥 Manage Passengers</button>
+            <button onclick="showUsernameModal(); toggleProfileDropdown();" style="width: 100%; padding: 12px; text-align: left; background: none; border: none; cursor: pointer; color: #2c3e50; font-weight: 600;">✎ Set Username</button>
+          </div>
+        </div>
+        <a href="/logout">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container" style="max-width:1100px; padding-bottom:0.5rem;">
+    <!-- Hero -->
+    <div class="hero-dashboard">
+      <% 
+        const hour = new Date().getHours();
+        let greeting = 'Good Evening';
+        if (hour < 12) greeting = 'Good Morning';
+        else if (hour < 17) greeting = 'Good Afternoon';
+      %>
+      <h2><%= greeting %>, <%= user.username ? user.username.split(' ')[0] : 'Traveler' %></h2>
+      <p>Where is your next destination?</p>
+    </div>
+
+    <!-- Stats Bar (Populated via JS) -->
+    <div class="stats-bar" id="statsBar"></div>
+
+    <!-- Action Cards -->
+    <div class="action-grid">
+      <div class="action-card" onclick="window.location.href='/search'">
+        <div class="action-icon">
+          <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+        </div>
+        <h3>Book Tickets</h3>
+        <p>Search real-time schedules, compare exclusive prices &amp; instantly reserve your seat.</p>
+        <div class="card-arrow">Continue <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg></div>
+      </div>
+
+      <div class="action-card" onclick="togglePanel('bookingsPanel')">
+        <div class="action-icon">
+          <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+        </div>
+        <h3>My Bookings</h3>
+        <p>Access your complete travel history, journey details, and download smart E-Tickets.</p>
+        <div class="card-arrow">View <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg></div>
+      </div>
+
+      <div class="action-card" onclick="togglePanel('cancelPanel')">
+        <div class="action-icon">
+          <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </div>
+        <h3>Cancel Trips</h3>
+        <p>Change of plans? Smoothly cancel any upcoming reservation directly and get a rapid refund.</p>
+        <div class="card-arrow">Manage <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg></div>
+      </div>
+    </div>
+
+    <!-- My Bookings Panel -->
+    <div class="panel" id="bookingsPanel">
+      <button class="panel-close" onclick="closePanel('bookingsPanel')">&times;</button>
+      <h3>📋 My Bookings</h3>
+      <div id="bookingsList">
+        <div class="loading-spinner">⏳ Loading bookings...</div>
+      </div>
+    </div>
+
+    <!-- Cancel Booking Panel -->
+    <div class="panel" id="cancelPanel">
+      <button class="panel-close" onclick="closePanel('cancelPanel')">&times;</button>
+      <h3>❌ Cancel a Booking</h3>
+      <p style="color:#7f8c8d;margin-bottom:1rem;font-size:0.9rem;">
+        Only <strong>confirmed</strong> or <strong>pending</strong> bookings can be cancelled.
+      </p>
+      <div id="cancelList">
+        <div class="loading-spinner">⏳ Loading bookings...</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- PASSENGER MANAGER MODAL -->
+  <div class="passenger-manager-overlay" id="passengerManagerOverlay" onclick="closePassengerManager(event)">
+    <div class="passenger-manager" onclick="event.stopPropagation()">
+      <div class="pm-header">
+        <div class="pm-header-content">
+          <h2>👥 Saved Passengers</h2>
+          <div class="pm-counter" id="passengerCounter">0/10 passengers added</div>
+        </div>
+        <button class="pm-close-btn" onclick="closePassengerManager()">&times;</button>
+      </div>
+
+      <div class="pm-body">
+        <button class="add-passenger-btn" id="addPassengerBtn" onclick="showPassengerForm()">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+          </svg>
+          Add New Passenger
+        </button>
+
+        <div class="limit-warning" id="limitWarning">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+          </svg>
+          Maximum passenger limit reached. Delete a passenger to add new ones.
+        </div>
+
+        <div id="passengersContainer">
+          <div class="loading-spinner">⏳ Loading passengers...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PASSENGER FORM MODAL -->
+  <div class="passenger-form-modal" id="passengerFormModal">
+    <div class="passenger-form-header">
+      <h3 id="formTitle">Add Passenger</h3>
+    </div>
+    <div class="passenger-form-body">
+      <form id="passengerForm">
+        <input type="hidden" id="editPassengerId">
+        
+        <div class="form-group">
+          <label>Full Name *</label>
+          <input type="text" id="pName" required pattern="[A-Za-z\s]+" placeholder="As per ID proof">
+        </div>
+
+        <div class="form-group">
+          <label>Age *</label>
+          <input type="number" id="pAge" required min="0" max="120">
+        </div>
+
+        <div class="form-group">
+          <label>Gender *</label>
+          <select id="pGender" required>
+            <option value="">Select</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>ID Proof Type *</label>
+          <select id="pIdType" required>
+            <option value="">Select</option>
+            <option value="Aadhar">Aadhar</option>
+            <option value="PAN">PAN</option>
+            <option value="Passport">Passport</option>
+            <option value="Voter ID">Voter ID</option>
+            <option value="Driving License">Driving License</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>ID Number *</label>
+          <input type="text" id="pIdNumber" required maxlength="50" placeholder="Enter ID number">
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-save">Save Passenger</button>
+          <button type="button" class="btn-cancel" onclick="closePassengerForm()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MANUAL UI -->
+  <button class="manual-button" onclick="toggleManual()">
+    📖
+  </button>
+  
+  <div class="manual-overlay" id="manualOverlay" onclick="toggleManual()"></div>
+  <div class="manual-modal" id="manualModal">
+    <div class="manual-header">
+      <h4>📖 User Manual Guide</h4>
+      <button class="manual-close" onclick="toggleManual()">&times;</button>
+    </div>
+    <div class="manual-content">
+      <h4 style="margin-top: 0; margin-bottom: 0.5rem;">1. Account Registration & Login</h4>
+      <p style="margin-bottom: 1.2rem;">To use RailBook, you must create an account. Provide your email, mobile number, and a secure password. Upon logging in, an OTP will be sent to your registered mobile number for secure access.</p>
+      
+      <h4 style="margin-bottom: 0.5rem;">2. Searching for Trains</h4>
+      <p style="margin-bottom: 1.2rem;">Click on <strong>Book Tickets</strong> from the dashboard (or top navigation). Enter your starting station, destination, and journey date. The system will display all available trains for that route along with duration, price, and seat availability.</p>
+
+      <h4 style="margin-bottom: 0.5rem;">3. Booking Tickets</h4>
+      <p style="margin-bottom: 1.2rem;">Select a train and preferred coach class. You can pick specific seats visually using the Interactive Seat Layout. After selecting seats, provide passenger details and proceed to payment. Prices are dynamic and vary based on seat availability and time of booking.</p>
+
+      <h4 style="margin-bottom: 0.5rem;">4. Managing Bookings</h4>
+      <p style="margin-bottom: 1.2rem;">Go to the <strong>My Bookings</strong> panel on your dashboard to view all past and upcoming trips. You can click "View Ticket" to see booking details and download/print your E-Ticket.</p>
+
+      <h4 style="margin-bottom: 0.5rem;">5. Cancelling Tickets</h4>
+      <p style="margin-bottom: 1.2rem;">If you need to cancel a trip, go to the <strong>Cancel Booking</strong> panel. Only confirmed or pending tickets can be cancelled. After cancellation, seats will immediately become available for others and the booking status will update.</p>
+
+      <h4 style="margin-bottom: 0.5rem;">6. Saved Passengers</h4>
+      <p style="margin-bottom: 1.2rem;">Click the <strong>Profile icon</strong> in the top-right to manage saved passengers. You can save up to 10 frequent travelers for quick booking. During ticket booking, simply select saved passengers instead of entering details manually.</p>
+
+      <h4 style="margin-bottom: 0.5rem;">7. AI Chatbot Support</h4>
+      <p style="margin-bottom: 0;">Need instant help? Click the 🤖 icon at the bottom right of the screen to talk to our AI assistant. It can provide information about train routes, pricing, schedules, and answer general inquiries.</p>
+    </div>
+  </div>
+
+  <!-- CHATBOT UI -->
+  <button class="chat-button" id="chatToggle" onclick="toggleChat()">
+    🤖
+  </button>
+
+  <div class="chat-window" id="chatWindow">
+    <div class="chat-header">
+      <div class="chat-header-icon">🤖</div>
+      <div class="chat-header-text">
+        <h4>RailBook Assistant</h4>
+        <p>Ask me about trains & bookings!</p>
+      </div>
+    </div>
+    
+    <div class="chat-messages" id="chatMessages">
+      <div class="chat-message bot">
+        <div class="message-avatar bot">🤖</div>
+        <div class="message-content">
+          Hi! I'm your RailBook AI assistant. I can help you with:
+          <br>• Finding trains between stations
+          <br>• Train schedules and routes
+          <br>• Coach class information
+          <br>• Pricing details
+          <br><br>What would you like to know?
+        </div>
+      </div>
+      
+      <div class="typing-indicator" id="typingIndicator">
+        <span class="typing-dot"></span>
+        <span class="typing-dot"></span>
+        <span class="typing-dot"></span>
+      </div>
+    </div>
+    
+    <div class="chat-input-container">
+      <div class="chat-input-wrapper">
+        <input 
+          type="text" 
+          class="chat-input" 
+          id="chatInput" 
+          placeholder="Ask me anything..."
+          onkeypress="handleChatKeypress(event)"
+        >
+        <button class="chat-send-btn" id="chatSendBtn" onclick="sendMessage()">
+          ➤
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== PASSENGER MANAGER SCRIPT =====
+    let savedPassengers = [];
+    const MAX_PASSENGERS = 10;
+
+    function maskIdNumber(idType, idNumber) {
+      if (!idNumber) return 'XXXX';
+      const cleanId = idNumber.toString().replace(/\s/g, '');
+      
+      switch (idType) {
+        case 'Aadhar':
+          return 'XXXX-XXXX-' + cleanId.slice(-4).padStart(4, 'X');
+        case 'PAN':
+          return 'XXXXX' + cleanId.slice(-4).padStart(4, 'X');
+        default:
+          return 'XXXX' + cleanId.slice(-4).padStart(4, 'X');
+      }
+    }
+
+    function getInitials(name) {
+      return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+    }
+
+    async function loadSavedPassengers() {
+      try {
+        const response = await fetch('/api/saved-passengers');
+        const data = await response.json();
+        
+        savedPassengers = data.passengers || [];
+        updatePassengerCounter(data.count || 0);
+        renderPassengers();
+      } catch (err) {
+        console.error('Error loading passengers:', err);
+        document.getElementById('passengersContainer').innerHTML = 
+          '<p style="color: #e74c3c; text-align: center;">Failed to load passengers</p>';
+      }
+    }
+
+    function updatePassengerCounter(count) {
+      const counter = document.getElementById('passengerCounter');
+      const addBtn = document.getElementById('addPassengerBtn');
+      const warning = document.getElementById('limitWarning');
+
+      counter.textContent = `${count}/${MAX_PASSENGERS} passengers added`;
+      
+      if (count >= MAX_PASSENGERS) {
+        counter.classList.add('limit-reached');
+        addBtn.disabled = true;
+        warning.classList.add('active');
+      } else {
+        counter.classList.remove('limit-reached');
+        addBtn.disabled = false;
+        warning.classList.remove('active');
+      }
+    }
+
+    function renderPassengers() {
+      const container = document.getElementById('passengersContainer');
+      
+      if (savedPassengers.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state-passengers">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+            </svg>
+            <h3>No saved passengers yet</h3>
+            <p>Add passengers to speed up your future bookings</p>
+          </div>
+        `;
+        return;
+      }
+
+      const html = `
+        <div class="passengers-grid">
+          ${savedPassengers.map(p => `
+            <div class="passenger-card">
+              <div class="passenger-card-header">
+                <div class="passenger-avatar">${getInitials(p.passenger_name)}</div>
+              </div>
+              <div class="passenger-name">${p.passenger_name}</div>
+              <div class="passenger-info">
+                <div class="passenger-info-item">
+                  <div class="passenger-info-label">Age</div>
+                  <div class="passenger-info-value">${p.age} years</div>
+                </div>
+                <div class="passenger-info-item">
+                  <div class="passenger-info-label">Gender</div>
+                  <div class="passenger-info-value">${p.gender}</div>
+                </div>
+                <div class="passenger-info-item">
+                  <div class="passenger-info-label">${p.id_type}</div>
+                  <div class="passenger-info-value id-masked">${maskIdNumber(p.id_type, p.id_number)}</div>
+                </div>
+              </div>
+              <div class="passenger-actions">
+                <button class="btn-edit" onclick="editPassenger(${p.id})">
+                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                  </svg>
+                  Edit
+                </button>
+                <button class="btn-delete" onclick="deletePassenger(${p.id})">
+                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                  </svg>
+                  Delete
+                </button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      container.innerHTML = html;
+    }
+
+    function togglePassengerManager() {
+      const overlay = document.getElementById('passengerManagerOverlay');
+      overlay.classList.toggle('active');
+      if (overlay.classList.contains('active')) {
+        loadSavedPassengers();
+      }
+    }
+
+    function closePassengerManager(event) {
+      if (!event || event.target === document.getElementById('passengerManagerOverlay')) {
+        document.getElementById('passengerManagerOverlay').classList.remove('active');
+      }
+    }
+
+    function showPassengerForm(passengerId = null) {
+      const modal = document.getElementById('passengerFormModal');
+      const form = document.getElementById('passengerForm');
+      const title = document.getElementById('formTitle');
+      
+      form.reset();
+      document.getElementById('editPassengerId').value = '';
+      
+      if (passengerId) {
+        const passenger = savedPassengers.find(p => p.id === passengerId);
+        if (passenger) {
+          title.textContent = 'Edit Passenger';
+          document.getElementById('editPassengerId').value = passenger.id;
+          document.getElementById('pName').value = passenger.passenger_name;
+          document.getElementById('pAge').value = passenger.age;
+          document.getElementById('pGender').value = passenger.gender;
+          document.getElementById('pIdType').value = passenger.id_type;
+          document.getElementById('pIdNumber').value = passenger.id_number;
+        }
+      } else {
+        title.textContent = 'Add Passenger';
+      }
+      
+      modal.classList.add('active');
+    }
+
+    function closePassengerForm() {
+      document.getElementById('passengerFormModal').classList.remove('active');
+    }
+
+    function editPassenger(id) {
+      showPassengerForm(id);
+    }
+
+    async function deletePassenger(id) {
+      if (!confirm('Are you sure you want to delete this passenger?')) return;
+
+      try {
+        const response = await fetch(`/api/saved-passengers/${id}`, {
+          method: 'DELETE'
+        });
+
+        const data = await response.json();
+        
+        if (data.success) {
+          await loadSavedPassengers();
+        } else {
+          alert('Failed to delete passenger: ' + data.error);
+        }
+      } catch (err) {
+        console.error('Error deleting passenger:', err);
+        alert('Failed to delete passenger');
+      }
+    }
+
+    // FIXED PASSENGER FORM SUBMISSION
+// Replace the form submission handler in home_enhanced.ejs with this code
+
+document.getElementById('passengerForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const editId = document.getElementById('editPassengerId').value;
+  
+  // Get form values
+  const name = document.getElementById('pName').value.trim();
+  const age = document.getElementById('pAge').value;
+  const gender = document.getElementById('pGender').value;
+  const idType = document.getElementById('pIdType').value;
+  const idNumber = document.getElementById('pIdNumber').value.trim();
+
+  // CLIENT-SIDE VALIDATION
+  console.log('🔍 Validating form data...');
+  console.log('Name:', name);
+  console.log('Age:', age);
+  console.log('Gender:', gender);
+  console.log('ID Type:', idType);
+  console.log('ID Number:', idNumber);
+
+  // Validate name
+  if (!name || name.length < 2) {
+    alert('❌ Name must be at least 2 characters long');
+    return;
+  }
+
+  // Validate name contains only letters and spaces
+  if (!/^[A-Za-z\s]+$/.test(name)) {
+    alert('❌ Name should contain only letters and spaces');
+    return;
+  }
+
+  // Validate age
+  const ageNum = parseInt(age);
+  if (!ageNum || ageNum < 1 || ageNum > 120) {
+    alert('❌ Age must be between 1 and 120');
+    return;
+  }
+
+  // Validate gender
+  if (!gender || !['Male', 'Female', 'Other'].includes(gender)) {
+    alert('❌ Please select a valid gender');
+    return;
+  }
+
+  // Validate ID type
+  const validIdTypes = ['Aadhar', 'PAN', 'Passport', 'Voter ID', 'Driving License'];
+  if (!idType || !validIdTypes.includes(idType)) {
+    alert('❌ Please select a valid ID proof type');
+    return;
+  }
+
+  // Validate ID number
+  if (!idNumber || idNumber.length < 4) {
+    alert('❌ ID number must be at least 4 characters');
+    return;
+  }
+
+  const rules = {
+    'Aadhar': { regex: /^[0-9]{12}$/, msg: 'exactly 12 numbers' },
+    'PAN': { regex: /^[A-Za-z0-9]{10}$/, msg: 'exactly 10 alphanumeric characters' },
+    'Passport': { regex: /^[A-Za-z0-9]{8}$/, msg: 'exactly 8 alphanumeric characters' },
+    'Voter ID': { regex: /^[A-Za-z0-9]{10}$/, msg: 'exactly 10 alphanumeric characters' },
+    'Driving License': { regex: /^[A-Za-z0-9]{16}$/, msg: 'exactly 16 alphanumeric characters' }
+  };
+
+  if (rules[idType] && !rules[idType].regex.test(idNumber)) {
+    alert(`❌ Invalid ID Number. ${idType} must be ${rules[idType].msg} without special characters.`);
+    return;
+  }
+
+  // Prepare data for API
+  const data = {
+    passenger_name: name,  // ✅ Changed from pName to passenger_name
+    age: ageNum,
+    gender: gender,
+    id_type: idType,       // ✅ Changed from idType to id_type
+    id_number: idNumber    // ✅ Changed from idNumber to id_number
+  };
+
+  console.log('📤 Sending data to server:', data);
+
+  try {
+    const url = editId ? `/api/saved-passengers/${editId}` : '/api/saved-passengers';
+    const method = editId ? 'PUT' : 'POST';
+
+    console.log(`🌐 ${method} ${url}`);
+
+    const response = await fetch(url, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+
+    console.log('📥 Response status:', response.status);
+
+    const result = await response.json();
+    console.log('📥 Response data:', result);
+
+    if (result.success) {
+      console.log('✅ Passenger saved successfully!');
+      closePassengerForm();
+      await loadSavedPassengers();
+      alert('✅ Passenger saved successfully!');
+    } else {
+      console.error('❌ Server returned error:', result.error);
+      alert('Failed to save passenger: ' + (result.error || 'Unknown error'));
+    }
+  } catch (err) {
+    console.error('❌ Network error:', err);
+    alert('Failed to save passenger: ' + err.message + '\n\nCheck browser console (F12) for details.');
+  }
+});
+
+    // ===== EXISTING FUNCTIONS =====
+    function toggleManual() {
+      document.getElementById('manualModal').classList.toggle('active');
+      document.getElementById('manualOverlay').classList.toggle('active');
+    }
+
+    function togglePanel(id) {
+      const panel = document.getElementById(id);
+      const isActive = panel.classList.contains('active');
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      if (!isActive) {
+        panel.classList.add('active');
+        if (id === 'bookingsPanel') loadBookings();
+        if (id === 'cancelPanel') loadCancellable();
+        setTimeout(() => panel.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+      }
+    }
+
+    function closePanel(id) {
+      document.getElementById(id).classList.remove('active');
+    }
+
+    function formatDate(d) {
+      if (!d) return 'N/A';
+      return new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+    function statusClass(s) {
+      if (!s) return '';
+      const map = { confirmed: 'status-confirmed', pending: 'status-pending', cancelled: 'status-cancelled', expired: 'status-expired' };
+      return map[s] || '';
+    }
+
+    function loadBookings() {
+      const container = document.getElementById('bookingsList');
+      container.innerHTML = '<div class="loading-spinner">⏳ Loading bookings...</div>';
+
+      fetch('/api/my-bookings')
+        .then(r => r.json())
+        .then(data => {
+          if (!data.length) {
+            container.innerHTML = `
+              <div class="empty-state">
+                <div class="empty-icon">🎫</div>
+                <p>No bookings yet. Start by booking a ticket!</p>
+              </div>`;
+            return;
+          }
+          container.innerHTML = data.map(b => `
+            <div class="booking-row">
+              <span class="booking-pnr">PNR ${b.id}</span>
+              <div class="booking-info">
+                <div class="train-name">${b.train_name} (#${b.train_number})</div>
+                <div class="route">${b.from_station} → ${b.to_station} &nbsp;|&nbsp; ${formatDate(b.journey_date)} &nbsp;|&nbsp; ${b.coach_class || '—'}</div>
+              </div>
+              <span class="status-badge ${statusClass(b.status)}">${b.status}</span>
+              ${b.status === 'confirmed' ? `<a href="/confirmation/${b.id}" class="btn-view-sm">View Ticket</a>` : ''}
+            </div>
+          `).join('');
+          updateStats(data);
+        })
+        .catch(() => {
+          container.innerHTML = '<p style="color:#e74c3c;">Failed to load bookings.</p>';
+        });
+    }
+
+    function loadCancellable() {
+      const container = document.getElementById('cancelList');
+      container.innerHTML = '<div class="loading-spinner">⏳ Loading...</div>';
+
+      fetch('/api/my-bookings')
+        .then(r => r.json())
+        .then(data => {
+          const cancellable = data.filter(b => b.status === 'confirmed' || b.status === 'pending');
+          if (!cancellable.length) {
+            container.innerHTML = `
+              <div class="empty-state">
+                <div class="empty-icon">✅</div>
+                <p>No cancellable bookings found.</p>
+              </div>`;
+            return;
+          }
+          container.innerHTML = cancellable.map(b => `
+            <div class="booking-row" id="cancel-row-${b.id}">
+              <span class="booking-pnr">PNR ${b.id}</span>
+              <div class="booking-info">
+                <div class="train-name">${b.train_name} (#${b.train_number})</div>
+                <div class="route">${b.from_station} → ${b.to_station} &nbsp;|&nbsp; ${formatDate(b.journey_date)} &nbsp;|&nbsp; ₹${parseFloat(b.total_amount).toFixed(0)}</div>
+              </div>
+              <span class="status-badge ${statusClass(b.status)}">${b.status}</span>
+              <button class="btn-cancel-sm" onclick="cancelBooking(${b.id}, this)">Cancel</button>
+            </div>
+          `).join('');
+        })
+        .catch(() => {
+          container.innerHTML = '<p style="color:#e74c3c;">Failed to load bookings.</p>';
+        });
+    }
+
+    function cancelBooking(bookingId, btn) {
+      if (!confirm('Are you sure you want to cancel this booking? This action cannot be undone.')) return;
+
+      btn.disabled = true;
+      btn.textContent = 'Cancelling...';
+
+      fetch('/api/cancel-booking', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ bookingId })
+      })
+      .then(r => r.json())
+      .then(data => {
+        if (data.success) {
+          const row = document.getElementById('cancel-row-' + bookingId);
+          if (row) {
+            row.style.borderLeftColor = '#e74c3c';
+            row.querySelector('.status-badge').className = 'status-badge status-cancelled';
+            row.querySelector('.status-badge').textContent = 'cancelled';
+            btn.remove();
+          }
+          alert('✅ Booking cancelled successfully!');
+        } else {
+          alert('❌ ' + (data.error || 'Cancellation failed'));
+          btn.disabled = false;
+          btn.textContent = 'Cancel';
+        }
+      })
+      .catch(() => {
+        alert('❌ Network error. Please try again.');
+        btn.disabled = false;
+        btn.textContent = 'Cancel';
+      });
+    }
+
+    function updateStats(bookings) {
+      const confirmed = bookings.filter(b => b.status === 'confirmed').length;
+      const pending = bookings.filter(b => b.status === 'pending').length;
+      const cancelled = bookings.filter(b => b.status === 'cancelled').length;
+      document.getElementById('statsBar').innerHTML = `
+        <div class="stat-chip">
+          <div class="stat-label">Total Bookings</div>
+          <div class="stat-value">${bookings.length}</div>
+          <div class="stat-trend">↗ Lifetime records</div>
+        </div>
+        <div class="stat-chip">
+          <div class="stat-label">Confirmed</div>
+          <div class="stat-value" style="color: #c084fc;">${confirmed}</div>
+          <div class="stat-trend">Ready for travel</div>
+        </div>
+        <div class="stat-chip">
+          <div class="stat-label">Cancelled</div>
+          <div class="stat-value" style="color: #f43f5e;">${cancelled}</div>
+          <div class="stat-trend ${cancelled > 0 ? 'bad' : ''}">Refunded trips</div>
+        </div>
+      `;
+    }
+
+    fetch('/api/my-bookings').then(r => r.json()).then(data => updateStats(data)).catch(() => {});
+
+    // ===== CHATBOT FUNCTIONALITY =====
+    let chatHistory = [];
+    
+    function toggleChat() {
+      const chatWindow = document.getElementById('chatWindow');
+      const chatButton = document.getElementById('chatToggle');
+      
+      chatWindow.classList.toggle('active');
+      chatButton.classList.toggle('active');
+      
+      if (chatWindow.classList.contains('active')) {
+        chatButton.textContent = '✕';
+        document.getElementById('chatInput').focus();
+      } else {
+        chatButton.textContent = '🤖';
+      }
+    }
+    
+    function handleChatKeypress(event) {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        sendMessage();
+      }
+    }
+    
+    async function sendMessage() {
+      const input = document.getElementById('chatInput');
+      const message = input.value.trim();
+      
+      if (!message) return;
+      
+      addMessage(message, 'user');
+      input.value = '';
+      
+      const typingIndicator = document.getElementById('typingIndicator');
+      typingIndicator.classList.add('active');
+      
+      const sendBtn = document.getElementById('chatSendBtn');
+      sendBtn.disabled = true;
+      
+      chatHistory.push({
+        role: 'user',
+        content: message
+      });
+      
+      try {
+        const response = await fetch('/api/chatbot', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            messages: chatHistory
+          })
+        });
+        
+        if (!response.ok) {
+          throw new Error('Failed to get response');
+        }
+        
+        const data = await response.json();
+        
+        typingIndicator.classList.remove('active');
+        addMessage(data.response, 'bot');
+        
+        chatHistory.push({
+          role: 'assistant',
+          content: data.response
+        });
+        
+      } catch (error) {
+        console.error('Chat error:', error);
+        typingIndicator.classList.remove('active');
+        addMessage('Sorry, I encountered an error. Please try again.', 'bot');
+      } finally {
+        input.disabled = true;
+        sendBtn.disabled = true;
+        let countdown = 60;
+        input.placeholder = `Cooling down... please wait ${countdown}s`;
+        
+        const countdownInterval = setInterval(() => {
+          countdown--;
+          if (countdown > 0) {
+            input.placeholder = `Cooling down... please wait ${countdown}s`;
+          } else {
+            clearInterval(countdownInterval);
+            input.disabled = false;
+            sendBtn.disabled = false;
+            input.placeholder = "Ask me anything...";
+            if (document.getElementById('chatWindow').classList.contains('active')) {
+              input.focus();
+            }
+          }
+        }, 1000);
+      }
+    }
+    
+    function addMessage(text, sender) {
+      const messagesContainer = document.getElementById('chatMessages');
+      const messageDiv = document.createElement('div');
+      messageDiv.className = `chat-message ${sender}`;
+      
+      const avatar = document.createElement('div');
+      avatar.className = `message-avatar ${sender}`;
+      avatar.textContent = sender === 'bot' ? '🤖' : '👤';
+      
+      const content = document.createElement('div');
+      content.className = 'message-content';
+      content.innerHTML = text.replace(/\n/g, '<br>');
+      
+      messageDiv.appendChild(avatar);
+      messageDiv.appendChild(content);
+      
+      const typingIndicator = document.getElementById('typingIndicator');
+      messagesContainer.insertBefore(messageDiv, typingIndicator);
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+  </script>
+  <script>
+    function toggleProfileDropdown() {
+      const dropdown = document.getElementById('profileDropdown');
+      dropdown.style.display = dropdown.style.display === 'none' ? 'flex' : 'none';
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.profile-menu-container')) {
+        const d = document.getElementById('profileDropdown');
+        if(d) d.style.display = 'none';
+      }
+    });
+
+    function showUsernameModal() {
+      const modal = document.getElementById('usernameOverlay');
+      if (modal) {
+        modal.style.display = 'block';
+        setTimeout(() => modal.classList.add('show'), 10);
+        document.getElementById('newUsernameInput').value = '';
+        setTimeout(() => document.getElementById('newUsernameInput').focus(), 100);
+      }
+    }
+
+    function closeUsernameModal() {
+      const modal = document.getElementById('usernameOverlay');
+      if (modal) {
+        modal.classList.remove('show');
+        setTimeout(() => modal.style.display = 'none', 300);
+      }
+    }
+
+    function submitUsername() {
+      const name = document.getElementById('newUsernameInput').value;
+      if (name.trim() !== '') {
+        const btn = document.getElementById('saveUsernameBtn');
+        btn.textContent = 'Saving...';
+        btn.disabled = true;
+        fetch('/api/user/username', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: name })
+        }).then(res => {
+          if(!res.ok) throw new Error("Server error - please make sure to restart your node server!");
+          return res.json();
+        }).then(data => {
+          if (data.success) {
+            window.location.reload();
+          } else {
+            alert("Failed to update username");
+            btn.textContent = 'Save Name';
+            btn.disabled = false;
+          }
+        }).catch(err => {
+          alert(err.message);
+          btn.textContent = 'Save Name';
+          btn.disabled = false;
+        });
+      } else {
+        alert("Name cannot be empty");
+      }
+    }
+  </script>
+
+  <style>
+    .username-modal-container {
+      max-width: 400px;
+      margin: 15% auto;
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+      transform: translateY(-20px);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    #usernameOverlay.show .username-modal-container {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    #usernameOverlay {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6);
+      z-index: 10000;
+      display: none;
+      backdrop-filter: blur(5px);
+    }
+  </style>
+
+  <div id="usernameOverlay" onclick="if(event.target === this) closeUsernameModal()">
+    <div class="username-modal-container">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h3 style="margin: 0; color: #2c3e50; font-size: 1.5rem;">✎ Set Display Name</h3>
+        <button onclick="closeUsernameModal()" style="background: none; border: none; font-size: 2rem; line-height: 1; cursor: pointer; color: #95a5a6; padding: 0;">&times;</button>
+      </div>
+      <div style="margin-bottom: 1.5rem;">
+        <label style="display: block; margin-bottom: 0.5rem; color: #34495e; font-weight: 500;">Your Name</label>
+        <input type="text" id="newUsernameInput" placeholder="Enter new display name" style="width: 100%; padding: 12px 15px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 1rem; outline: none; transition: border-color 0.2s, box-shadow 0.2s;" onfocus="this.style.borderColor='#3498db'; this.style.boxShadow='0 0 0 3px rgba(52, 152, 219, 0.1)'" onblur="this.style.borderColor='#e0e6ed'; this.style.boxShadow='none'" onkeydown="if(event.key === 'Enter') submitUsername()">
+      </div>
+      <button id="saveUsernameBtn" onclick="submitUsername()" class="btn btn-primary" style="width: 100%; padding: 12px; border-radius: 8px; font-size: 1.1rem; font-weight: 600; letter-spacing: 0.5px; transition: transform 0.1s, opacity 0.2s;">Save Name</button>
+    </div>
+  </div>
+</body>
+</html>

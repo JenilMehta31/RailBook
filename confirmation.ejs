@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ticket Confirmed - RailBook</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  
+  <% if (typeof isPublic !== 'undefined' && isPublic) { %>
+    <style>
+      .navbar, .tools-container, .header-message { display: none !important; }
+      body { background: white; justify-content: center; }
+      .ticket-wrapper { box-shadow: none; border: 2px solid #cbd5e1; margin-top: 2rem; }
+    </style>
+  <% } %>
+  
+  <style>
+    body {
+      font-family: 'Inter', 'Segoe UI', sans-serif;
+      background: #eef2ff;
+      margin: 0;
+      color: #1e293b;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      height: auto !important;
+      overflow-y: auto;
+    }
+
+    /* Navbar */
+    .navbar {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+      padding: 1rem 2rem;
+      box-sizing: border-box;
+      z-index: 10;
+    }
+    .nav-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .logo {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: #2c3e50;
+      margin: 0;
+      text-decoration: none;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      font-weight: 500;
+    }
+    .nav-links span { color: #000; white-space: nowrap; }
+    .nav-links a { color: #e74c3c; text-decoration: none; }
+
+    /* Container Header */
+    .header-message {
+      text-align: center;
+      margin: 3rem 0 2rem 0;
+    }
+    .header-message h2 {
+      color: #10b981;
+      font-size: 2.2rem;
+      font-weight: 800;
+      margin: 0 0 0.5rem 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+    .header-message p { color: #64748b; font-size: 1rem; margin: 0; }
+
+    /* The Boarding Pass Shell */
+    .ticket-wrapper {
+      display: flex;
+      flex-wrap: nowrap; /* Prevent wrap so columns stay together and expand identically */
+      background: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+      max-width: 900px;
+      width: 95%;
+      margin-bottom: 2rem;
+      animation: slideUp 0.6s ease-out;
+      align-items: stretch; /* Force equal heights */
+    }
+    
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Left Section - Main Details */
+    .ticket-main {
+      flex: 3;
+      min-width: 300px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      height: auto;
+    }
+    .ticket-header {
+      background: #4f46e5;
+      color: #fff;
+      padding: 1.5rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top-left-radius: 20px; /* Rounded explicitly */
+    }
+    .ticket-header h3 {
+      margin: 0;
+      font-size: 1.2rem;
+      letter-spacing: 2px;
+      font-weight: 600;
+    }
+    
+    .ticket-body {
+      padding: 2rem;
+    }
+
+    .journey-diagram {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      position: relative;
+    }
+    
+    /* Watermark Map/Train */
+    .journey-diagram::before {
+      content: '🚂';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 4rem;
+      opacity: 0.05;
+      z-index: 0;
+    }
+
+    .station-block { z-index: 1; }
+    .station-block .label { font-size: 0.8rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; margin-bottom: 0.3rem;}
+    .station-block .code { font-size: 2.8rem; font-weight: 800; color: #4f46e5; margin: 0; line-height: 1; letter-spacing: -1px;}
+    .station-block .full-name { font-size: 0.95rem; color: #64748b; font-weight: 600; margin-top: 0.2rem;}
+    
+    .station-block.right { text-align: right; }
+
+    .arrow-divider {
+      color: #94a3b8;
+      font-size: 1.5rem;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .arrow-divider svg { width: 40px; fill: #94a3b8; }
+
+    .ticket-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+    @media (max-width: 600px) {
+      .ticket-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .grid-item .t-label {
+      font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; font-weight: 600; margin-bottom: 0.2rem;
+    }
+    .grid-item .t-value {
+      font-size: 0.95rem; font-weight: 700; color: #1e293b;
+    }
+
+    /* Primary Passenger Highlighting */
+    .primary-passenger {
+      background: #e0e7ff;
+      border-radius: 12px;
+      padding: 1rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+    }
+    .pp-box h4 { margin: 0; font-size: 0.8rem; color: #4f46e5; text-transform: uppercase; letter-spacing: 1px; }
+    .pp-box p { margin: 0.2rem 0 0 0; font-weight: 700; font-size: 1.1rem; color: #1e293b; }
+
+    /* Middle Section - Dashed Line */
+    .ticket-divider {
+      position: relative;
+      width: 2px;
+      background: repeating-dashed-gradient(to bottom, transparent, transparent 10px, #cbd5e1 10px, #cbd5e1 20px);
+      /* Or simpler pure CSS border */
+      border-left: 2px dashed #cbd5e1;
+    }
+    .ticket-divider::before, .ticket-divider::after {
+      content: '';
+      position: absolute;
+      left: -15px; /* Radius */
+      width: 30px;
+      height: 30px;
+      background: #eef2ff; /* Match Body */
+      border-radius: 50%;
+    }
+    .ticket-divider::before { top: -15px; }
+    .ticket-divider::after { bottom: -15px; }
+
+    /* Right Section - Stub */
+    .ticket-stub {
+      flex: 1;
+      min-width: 200px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+    }
+    .stub-header {
+      background: #4f46e5;
+      padding: 1.5rem;
+      text-align: center;
+      color: #fff;
+      border-top-right-radius: 20px;
+    }
+    .stub-header h3 { margin: 0; font-size: 1.1rem; font-weight: 600; letter-spacing: 1px; }
+    
+    .stub-body {
+      padding: 2rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    
+    .barcode-area {
+      margin-top: auto;
+      text-align: center;
+    }
+    /* Mimic a real barcode using CSS gradients */
+    .barcode {
+      height: 60px;
+      width: 100%;
+      background: 
+        linear-gradient(to right,
+          #000 0%, #000 5%, transparent 5%, transparent 8%,
+          #000 8%, #000 10%, transparent 10%, transparent 12%,
+          #000 12%, #000 18%, transparent 18%, transparent 22%,
+          #000 22%, #000 25%, transparent 25%, transparent 30%,
+          #000 30%, #000 38%, transparent 38%, transparent 40%,
+          #000 40%, #000 45%, transparent 45%, transparent 48%,
+          #000 48%, #000 52%, transparent 52%, transparent 55%,
+          #000 55%, #000 62%, transparent 62%, transparent 67%,
+          #000 67%, #000 70%, transparent 70%, transparent 75%,
+          #000 75%, #000 78%, transparent 78%, transparent 80%,
+          #000 80%, #000 85%, transparent 85%, transparent 87%,
+          #000 87%, #000 93%, transparent 93%, transparent 95%,
+          #000 95%, #000 100%
+        );
+      margin-bottom: 0.5rem;
+    }
+
+    /* Actions & SMS Layout */
+    .tools-container {
+      width: 95%;
+      max-width: 900px;
+      display: flex;
+      gap: 2rem;
+      margin-bottom: 4rem;
+      flex-wrap: wrap;
+    }
+
+    .sms-widget {
+      flex: 1;
+      min-width: 300px;
+      background: white;
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+      border: 1px solid #e2e8f0;
+    }
+    .sms-widget h4 { margin: 0 0 1rem 0; color: #1e293b; display: flex; align-items: center; gap: 0.5rem; }
+    
+    .sms-form {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .sms-input {
+      flex: 1;
+      padding: 0.8rem 1rem;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      transition: all 0.2s;
+    }
+    .sms-input:focus { border-color: #4f46e5; outline: none; }
+    
+    .btn {
+      padding: 0.8rem 1.5rem;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .btn-send {
+      background: #10b981;
+      color: white;
+    }
+    .btn-send:hover { background: #059669; transform: translateY(-2px); }
+    .btn-send:disabled { background: #94a3b8; cursor: not-allowed; transform: none; }
+
+    .other-actions {
+      flex: 1;
+      min-width: 300px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1rem;
+    }
+    .btn-outline {
+      background: transparent;
+      border: 2px solid #4f46e5;
+      color: #4f46e5;
+      text-align: center;
+      text-decoration: none;
+    }
+    .btn-outline:hover { background: #4f46e5; color: white; }
+    
+    @media print {
+      body { background: white; }
+      .navbar, .tools-container, .jp-container, .header-message { display: none; }
+      .ticket-wrapper { box-shadow: none; border: 2px solid #cbd5e1; }
+    }
+
+    /* JOURNEY PROGRESS UI */
+    .jp-container {
+      width: 95%; max-width: 900px;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.25), 0 0 0 1px rgba(255,255,255,0.05);
+      padding: 2.5rem;
+      margin-bottom: 3rem;
+      color: #f8fafc;
+      position: relative;
+      overflow: hidden;
+      font-family: inherit;
+    }
+    
+    .jp-container::before {
+      content:''; position: absolute; inset: 0;
+      background: radial-gradient(circle at top right, rgba(79, 70, 229, 0.2), transparent 50%);
+      pointer-events: none;
+    }
+
+    .jp-header {
+      display: flex; flex-direction: column; align-items: flex-start;
+      margin-bottom: 2.5rem; gap: 1.5rem; position: relative; z-index: 1;
+    }
+
+    .jp-signal {
+      display: flex; align-items: center; gap: 1rem;
+      background: rgba(255,255,255,0.05); padding: 0.8rem 1.2rem;
+      border-radius: 12px; border: 1px solid rgba(255,255,255,0.08);
+      box-shadow: inset 0 2px 10px rgba(0,0,0,0.2);
+    }
+
+    .signal-bars { display: flex; align-items: flex-end; gap: 4px; height: 18px; }
+    .signal-bars .bar { 
+      width: 5px; background: #10b981; border-radius: 3px;
+      animation: signalPulse 2s infinite ease-in-out;
+    }
+    .signal-bars .bar:nth-child(1) { height: 6px; }
+    .signal-bars .bar:nth-child(2) { height: 10px; animation-delay: 0.2s; }
+    .signal-bars .bar:nth-child(3) { height: 14px; animation-delay: 0.4s; }
+    .signal-bars .bar.half { height: 18px; opacity: 0.2; animation: none; }
+
+    @keyframes signalPulse {
+      0%, 100% { opacity: 0.6; }
+      50% { opacity: 1; box-shadow: 0 0 10px #10b981; }
+    }
+
+    .signal-info { display: flex; flex-direction: column; }
+    .signal-lbl { font-size: 0.7rem; color: #94a3b8; font-weight: 700; letter-spacing: 1px; }
+    .signal-status { font-size: 1rem; font-weight: 800; color: #10b981; }
+
+    .jp-info-panel {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 3rem; width: 100%;
+    }
+    .jp-info-item { display: flex; flex-direction: column; text-align: left; justify-content: flex-start; }
+    .jp-info-item .jp-lbl { font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; font-weight: 600; margin-bottom: 0.2rem;}
+    .jp-info-item strong { font-size: 1.15rem; color: #f8fafc; font-weight: 700; }
+
+    .jp-track-wrapper { position: relative; margin: 3rem 0; z-index: 1; }
+    .jp-stations-text { display: flex; justify-content: space-between; margin-bottom: 1.5rem; }
+    .stn-lbl { font-size: 1rem; font-weight: 700; color: #e2e8f0; letter-spacing: 0.5px;}
+
+    .jp-track {
+      height: 10px; background: #334155; border-radius: 5px; position: relative; width: 100%;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
+    }
+    .jp-progress {
+      height: 100%; background: linear-gradient(90deg, #3b82f6, #10b981);
+      border-radius: 5px; position: absolute; left: 0; top: 0;
+      box-shadow: 0 0 15px rgba(16, 185, 129, 0.5);
+      transition: width 0.1s linear;
+    }
+    
+    .jp-dot {
+      position: absolute; top: 50%; width: 14px; height: 14px;
+      background: #475569; border: 3px solid #1e293b; border-radius: 50%;
+      transform: translate(-50%, -50%); z-index: 2; transition: all 0.3s;
+    }
+    .jp-dot.passed { background: #10b981; border-color: #f8fafc; box-shadow: 0 0 10px #10b981;}
+    .jp-dot.current { background: #3b82f6; border-color: #fff; transform: translate(-50%, -50%) scale(1.3); animation: dotPulse 2s infinite; }
+
+    @keyframes dotPulse {
+      0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7); }
+      70% { box-shadow: 0 0 0 10px rgba(59, 130, 246, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+    }
+
+    .jp-train {
+      position: absolute; right: -18px; top: -42px;
+      width: 36px; height: 36px; background: #fff; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: #3b82f6; box-shadow: 0 8px 16px rgba(0,0,0,0.4);
+      border: 3px solid #10b981;
+      transform-origin: center bottom;
+      animation: trainBounce 0.6s alternate infinite ease-in-out;
+      z-index: 3;
+    }
+
+    @keyframes trainBounce {
+      from { transform: translateY(0); }
+      to { transform: translateY(-3px); }
+    }
+
+    .jp-track-meta {
+      display: flex; justify-content: space-between; margin-top: 1.2rem; font-size: 0.85rem; color: #94a3b8;
+    }
+
+    .jp-stats-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;
+      position: relative; z-index: 1; margin-top: 1rem;
+    }
+    @media (max-width: 768px) {
+      .jp-stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .jp-info-panel { flex-wrap: wrap; text-align: left; gap: 1rem; }
+      .jp-info-item { text-align: left; }
+    }
+    .jp-stat-card {
+      background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px; padding: 1.2rem; display: flex; align-items: center; gap: 1rem;
+      transition: transform 0.3s, background 0.3s, box-shadow 0.3s;
+    }
+    .jp-stat-card:hover { 
+      transform: translateY(-5px); 
+      background: rgba(255,255,255,0.08);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    }
+    
+    .jp-stat-icon { font-size: 1.8rem; line-height: 1; }
+    .jp-stat-lbl { font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; font-weight: 700; margin-bottom: 0.3rem;}
+    .jp-stat-val { font-size: 1.2rem; font-weight: 800; color: #f8fafc; }
+    .jp-stat-val.delay-good { color: #10b981; }
+    .jp-stat-val.delay-bad { color: #ef4444; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="/home" style="text-decoration:none;">
+        <h1 class="logo">🚂 RailBook</h1>
+      </a>
+      <div class="nav-links">
+        <a href="/home">Home</a>
+        <span>Welcome, <%= user.username ? user.username : user.email %></span>
+        <a href="/logout">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="header-message">
+    <h2>
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+      Booking Confirmed!
+    </h2>
+    <p>Your ticket is successfully generated and ready for travel.</p>
+  </div>
+
+  <div class="ticket-wrapper">
+    <!-- LEFT SIDE: MAIN TICKET -->
+    <div class="ticket-main">
+      <div class="ticket-header">
+        <h3>BOARDING PASS</h3>
+        <span>TICKET #<%= booking.id %></span>
+      </div>
+      
+      <div class="ticket-body">
+        
+        <!-- All Passengers Highlight -->
+        <div class="primary-passenger">
+          <div class="pp-box" style="flex: 1;">
+            <h4>Passengers (<%= passengers ? passengers.length : 0 %>)</h4>
+            <% if (passengers && passengers.length > 0) { %>
+              <div style="display: flex; flex-direction: column; gap: 0.4rem; margin-top: 0.6rem;">
+                <% passengers.forEach(p => { %>
+                  <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.6); padding: 0.5rem 0.8rem; border-radius: 8px;">
+                    <strong style="color: #1e293b; font-size: 0.95rem;"><%= p.passenger_name.toUpperCase() %></strong>
+                    <span style="font-size: 0.85rem; font-weight: 700; color: #4f46e5;">Seat <%= p.seat_number %></span>
+                  </div>
+                <% }) %>
+              </div>
+            <% } else { %>
+              <p>N/A</p>
+            <% } %>
+          </div>
+          <div class="pp-box" style="text-align: right; margin-left: 1.5rem;">
+            <h4>Class</h4>
+            <p style="font-size: 1.3rem;"><%= booking.coach_class %></p>
+          </div>
+        </div>
+
+        <div class="journey-diagram">
+          <div class="station-block">
+            <div class="label">From</div>
+            <!-- Extract short code dynamically: First 3 letters of Source or standard -->
+            <% const srcShort = booking.source.substring(0, 3).toUpperCase(); %>
+            <h2 class="code"><%= srcShort %></h2>
+            <div class="full-name"><%= booking.source %></div>
+          </div>
+          
+          <div class="arrow-divider">
+            <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+
+          <div class="station-block right">
+            <div class="label">To</div>
+            <% const dstShort = booking.destination.substring(0, 3).toUpperCase(); %>
+            <h2 class="code"><%= dstShort %></h2>
+            <div class="full-name"><%= booking.destination %></div>
+          </div>
+        </div>
+
+        <div class="ticket-grid">
+          <div class="grid-item">
+            <div class="t-label">Train</div>
+            <div class="t-value"><%= booking.train_number %></div>
+          </div>
+          <div class="grid-item">
+            <div class="t-label">Date</div>
+            <% const jDate = new Date(booking.journey_date).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }).toUpperCase(); %>
+            <div class="t-value"><%= jDate %></div>
+          </div>
+          <div class="grid-item">
+            <div class="t-label">Departs</div>
+            <div class="t-value"><%= booking.departure_time %></div>
+          </div>
+        </div>
+        
+
+
+      </div>
+    </div>
+    
+    <!-- MIDDLE TEAR LINE -->
+    <div class="ticket-divider"></div>
+
+    <!-- RIGHT SIDE: STUB -->
+    <div class="ticket-stub">
+      <div class="stub-header">
+        <h3>STUB</h3>
+      </div>
+      <div class="stub-body">
+        <div class="grid-item">
+          <div class="t-label">Passengers</div>
+          <div class="t-value"><%= passengers && passengers.length > 0 ? passengers[0].passenger_name.toUpperCase() + (passengers.length > 1 ? ` +${passengers.length - 1}` : '') : 'N/A' %></div>
+        </div>
+        <div class="grid-item">
+          <div class="t-label">Total Fare</div>
+          <div class="t-value" style="color: #10b981;">₹<%= booking.amount %></div>
+        </div>
+        <div class="grid-item">
+          <div class="t-label">Payment Status</div>
+          <div class="t-value">PAID - <%= booking.payment_method.toUpperCase() %></div>
+        </div>
+        
+        <div class="barcode-area">
+          <div class="barcode"></div>
+          <div style="font-family: monospace; letter-spacing: 2px; color: #475569; font-size: 0.9rem;">
+            PNR<%= booking.id %>X
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIVE JOURNEY TRACKER -->
+  <% if (!(typeof isPublic !== 'undefined' && isPublic)) { %>
+  <div class="jp-container">
+    <div class="jp-header">
+      <div class="jp-signal">
+        <div class="signal-bars">
+          <i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar half"></i>
+        </div>
+        <div class="signal-info">
+          <span class="signal-lbl">TRAVEL SIGNAL: STRONG</span>
+          <span class="signal-status">On Time</span>
+        </div>
+      </div>
+      <div class="jp-info-panel">
+        <div class="jp-info-item">
+          <span class="jp-lbl">Next Station</span>
+          <strong id="jp-next-stn">Calculating...</strong>
+        </div>
+        <div class="jp-info-item">
+          <span class="jp-lbl">ETA</span>
+          <strong id="jp-eta">--:--</strong>
+        </div>
+        <div class="jp-info-item">
+          <span class="jp-lbl">Remaining Time</span>
+          <strong id="jp-rem-time">--h --m</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="jp-track-wrapper">
+      <div class="jp-stations-text">
+        <span class="stn-lbl"><%= booking.source %></span>
+        <span class="stn-lbl"><%= booking.destination %></span>
+      </div>
+      
+      <div class="jp-track">
+         <div class="jp-dot" style="left: 0%;"></div>
+         <div class="jp-dot" style="left: 33%;"></div>
+         <div class="jp-dot" style="left: 66%;"></div>
+         <div class="jp-dot" style="left: 100%;"></div>
+
+         <div class="jp-progress" id="jp-progress-line" style="width: 0%;">
+            <div class="jp-train">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="16" rx="2" ry="2"></rect><path d="M4 11h16"></path><path d="M12 3v8"></path><path d="M8 19l-2 3"></path><path d="M16 19l2 3"></path><path d="M8 15h0"></path><path d="M16 15h0"></path></svg>
+            </div>
+         </div>
+      </div>
+
+      <div class="jp-track-meta">
+        <span id="jp-percent" style="font-weight:800; color:#10b981; font-size:1rem;">0%</span>
+        <span id="jp-distance-ratio">0 km / <%= booking.distance %> km</span>
+      </div>
+    </div>
+
+    <div class="jp-stats-grid">
+      <div class="jp-stat-card">
+        <div class="jp-stat-icon">🛤️</div>
+        <div>
+          <div class="jp-stat-lbl">Covered</div>
+          <div class="jp-stat-val" id="stat-cov">0 km</div>
+        </div>
+      </div>
+      <div class="jp-stat-card">
+        <div class="jp-stat-icon">🎯</div>
+        <div>
+          <div class="jp-stat-lbl">Remaining</div>
+          <div class="jp-stat-val" id="stat-rem"><%= booking.distance %> km</div>
+        </div>
+      </div>
+      <div class="jp-stat-card">
+        <div class="jp-stat-icon">⚡</div>
+        <div>
+          <div class="jp-stat-lbl">Avg Speed</div>
+          <div class="jp-stat-val" id="stat-spd">0 km/h</div>
+        </div>
+      </div>
+      <div class="jp-stat-card">
+        <div class="jp-stat-icon">⏱️</div>
+        <div>
+          <div class="jp-stat-lbl">Delay</div>
+          <div class="jp-stat-val delay-good" id="stat-del">0 mins</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <% } %>
+
+  <!-- Tools & Export Actions -->
+  <div class="tools-container" style="justify-content: center; display: flex;">
+    <div class="other-actions" style="max-width: 500px; flex-direction: row;">
+      <button onclick="window.print()" class="btn btn-outline" style="flex: 1;">🖨️ Print Boarding Pass</button>
+      <a href="/search" class="btn btn-outline" style="background: #4f46e5; color: white; border: none; flex: 1;">Book Another Ticket</a>
+    </div>
+  </div>
+
+  <script>
+  // Real-Time Journey Tracker
+  document.addEventListener('DOMContentLoaded', () => {
+    const progressLine = document.getElementById('jp-progress-line');
+    if (!progressLine) return;
+
+    const totalDist    = parseInt('<%= booking.distance %>') || 400;
+    const fromDist     = parseInt('<%= booking.from_dist || 0 %>') || 0;
+    const trainId      = '<%= booking.train_id %>';
+    const fromOrder    = '<%= booking.from_station_order %>';
+    const toOrder      = '<%= booking.to_station_order %>';
+    const sourceName   = '<%= booking.source %>';
+    const destName     = '<%= booking.destination %>';
+
+    const journeyDateStr = '<%= booking.journey_date %>';
+    const depTimeStr     = '<%= booking.departure_time %>';
+    const arrDateStr     = '<%= booking.arrival_date %>' || journeyDateStr;
+    const arrTimeStr     = '<%= booking.arrival_time %>';
+
+    const depDate = new Date(journeyDateStr);
+    const [depH, depM] = depTimeStr.split(':').map(Number);
+    depDate.setHours(depH, depM, 0, 0);
+
+    const arrDate = new Date(arrDateStr);
+    const [arrH, arrM] = arrTimeStr.split(':').map(Number);
+    arrDate.setHours(arrH, arrM, 0, 0);
+
+    if (arrDate <= depDate) arrDate.setDate(arrDate.getDate() + 1);
+
+    const totalMs         = arrDate - depDate;
+    const avgExpectedSpeed = Math.round(totalDist / (totalMs / 3600000));
+
+    // --- Stations loaded from DB ---
+    let intStations = []; // [{name, at}]  'at' = % of journey where this stop occurs
+
+    function loadStations() {
+      if (!trainId || !fromOrder || !toOrder) return;
+      fetch(`/api/intermediate-stations?train_id=${trainId}&from_order=${fromOrder}&to_order=${toOrder}`)
+        .then(r => r.json())
+        .then(rows => {
+          intStations = rows.map(s => ({
+            name: s.station_name,
+            at:   ((s.distance_from_start - fromDist) / totalDist) * 100
+          }));
+          updateJourney(); // re-render now that stations are ready
+        })
+        .catch(() => { intStations = []; });
+    }
+
+    // --- Main update function ---
+    const updateJourney = () => {
+      const now       = new Date();
+      const elapsedMs = now - depDate;
+
+      let percent     = 0;
+      let isStarted   = true;
+      let isCompleted = false;
+
+      if (elapsedMs <= 0) {
+        isStarted = false;
+        percent   = 0;
+      } else if (elapsedMs >= totalMs) {
+        isCompleted = true;
+        percent     = 100;
+      } else {
+        percent = (elapsedMs / totalMs) * 100;
+      }
+
+      progressLine.style.width = percent + '%';
+
+      const statCov     = document.getElementById('stat-cov');
+      const statRem     = document.getElementById('stat-rem');
+      const statSpd     = document.getElementById('stat-spd');
+      const textPercent = document.getElementById('jp-percent');
+      const textRatio   = document.getElementById('jp-distance-ratio');
+      const dots        = document.querySelectorAll('.jp-dot');
+      const nextStn     = document.getElementById('jp-next-stn');
+      const etaNode     = document.getElementById('jp-eta');
+      const remTimeNode = document.getElementById('jp-rem-time');
+      const signalStatus = document.querySelector('.signal-status');
+
+      const cov = Math.round((percent / 100) * totalDist);
+      const rem = Math.max(0, totalDist - cov);
+
+      statCov.textContent    = cov + ' km';
+      statRem.textContent    = rem + ' km';
+      textPercent.textContent = percent.toFixed(1) + '%';
+      textRatio.textContent  = `${cov} km / ${totalDist} km`;
+
+      dots.forEach((dot, index) => {
+        const dotPercent = index === 3 ? 100 : index * 33.33;
+        if (percent > dotPercent + 2) {
+          dot.className = 'jp-dot passed';
+        } else if (percent >= dotPercent - 10 && percent <= dotPercent + 2 && isStarted && !isCompleted) {
+          dot.className = 'jp-dot current';
+        } else {
+          dot.className = 'jp-dot';
+        }
+      });
+
+      if (!isStarted) {
+        signalStatus.textContent = "Scheduled";
+        signalStatus.style.color = "#94a3b8";
+        statSpd.textContent      = '0 km/h';
+        nextStn.textContent      = "Departing from " + sourceName;
+        etaNode.textContent      = arrDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const remHours = Math.floor(Math.abs(elapsedMs) / 3600000);
+        const remMins  = Math.floor((Math.abs(elapsedMs) % 3600000) / 60000);
+        remTimeNode.textContent  = `Starts in ${remHours}h ${remMins}m`;
+
+      } else if (isCompleted) {
+        signalStatus.textContent = "Arrived";
+        signalStatus.style.color = "#10b981";
+        statSpd.textContent      = '0 km/h';
+        nextStn.textContent      = destName;
+        etaNode.textContent      = "Arrived";
+        remTimeNode.textContent  = "0h 0m";
+
+      } else {
+        signalStatus.textContent = "On Time";
+        signalStatus.style.color = "#10b981";
+
+        const jitter = Math.floor(Math.random() * 5) - 2;
+        statSpd.textContent = (avgExpectedSpeed + jitter) + ' km/h';
+
+        const msRem    = totalMs - elapsedMs;
+        const remHours = Math.floor(msRem / 3600000);
+        const remMins  = Math.floor((msRem % 3600000) / 60000);
+        remTimeNode.textContent = `${remHours}h ${remMins}m`;
+
+        // ✅ Correct: first upcoming station from live DB data
+        const upcoming = intStations.find(s => percent < s.at);
+        nextStn.textContent = upcoming
+          ? upcoming.name
+          : (intStations.length === 0 ? 'Loading...' : destName);
+
+        etaNode.textContent = arrDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      }
+    };
+
+    // Run immediately (ETA/speed show right away), then load stations and re-render
+    updateJourney();
+    loadStations();
+    setInterval(updateJourney, 5000);
+  });
+
+  // Handle auto-print if flagged
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('print') === 'true') {
+    window.onload = function () {
+      setTimeout(() => window.print(), 500);
+    };
+  }
+</script>
+</body>
+</html>

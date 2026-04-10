@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Passenger Details - Railway Management System</title>
+  <link rel="stylesheet" href="/css/style.css">
+
+  <style>
+    body {
+      background: #f0f2f5;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #2c3e50;
+    }
+
+    .navbar { background: #34495e; padding: 1rem 2rem; color: white; }
+    .nav-container { display: flex; justify-content: space-between; align-items: center; }
+    .logo { font-size: 1.6rem; font-weight: bold; }
+
+    .container { 
+      width: 90%; 
+      max-width: 1200px; 
+      margin: 2rem auto; 
+      background: rgba(255, 255, 255, 0.95); 
+      padding: 2.5rem; 
+      border-radius: 20px; 
+      box-shadow: 0 15px 35px rgba(0,0,0,0.2); 
+      backdrop-filter: blur(10px); 
+    }
+
+    .journey-summary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 2rem;
+      border-radius: 10px;
+      margin-bottom: 2rem;
+    }
+    .journey-summary h3 {
+      margin-bottom: 1rem;
+      border-bottom: 2px solid rgba(255,255,255,0.3);
+      padding-bottom: 0.5rem;
+    }
+
+    /* Quick Fill Section */
+    .quick-fill-section {
+      background: #e8f4fd;
+      padding: 1.5rem;
+      border-radius: 12px;
+      margin-bottom: 2rem;
+      border-left: 4px solid #3498db;
+    }
+    .quick-fill-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+    }
+    .quick-fill-header h3 { color: #2c3e50; margin: 0; font-size: 1.1rem; }
+    .btn-select-all {
+      background: #3498db;
+      color: white;
+      border: none;
+      padding: 0.4rem 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: background 0.2s;
+    }
+    .btn-select-all:hover { background: #2980b9; }
+
+    .quick-fill-subtitle {
+      color: #7f8c8d;
+      margin: 0 0 1rem 0;
+      font-size: 0.9rem;
+    }
+
+    /* Assignment Preview */
+    .assignment-preview {
+      display: none;
+      background: white;
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      margin-bottom: 1rem;
+      border: 1px solid #bee3f8;
+    }
+    .assignment-preview-label {
+      font-size: 0.82rem;
+      color: #2980b9;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+    }
+    .assignment-list { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .assignment-chip {
+      background: #e3f2fd;
+      color: #1565c0;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    /* Saved Passenger Cards Grid */
+    .saved-passengers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 0.85rem;
+    }
+    .saved-pax-card {
+      background: white;
+      padding: 0.9rem 1rem;
+      border-radius: 8px;
+      border: 2px solid #d0e8fb;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+    }
+    .saved-pax-card:hover:not(.disabled) { border-color: #3498db; transform: translateY(-1px); }
+    .saved-pax-card.selected { border-color: #27ae60; background: #f0fff4; }
+    .saved-pax-card.disabled { opacity: 0.45; cursor: not-allowed; border-color: #e8e8e8; }
+    .saved-pax-name { font-weight: 700; color: #2c3e50; font-size: 0.95rem; padding-right: 2rem; }
+    .saved-pax-info { font-size: 0.82rem; color: #7f8c8d; margin-top: 0.2rem; }
+    .saved-pax-checkbox {
+      position: absolute;
+      top: 10px; right: 10px;
+      width: 20px; height: 20px;
+      border: 2px solid #bdc3c7;
+      border-radius: 4px;
+      display: flex; align-items: center; justify-content: center;
+      background: white;
+      color: white;
+      font-weight: bold;
+      font-size: 12px;
+      transition: all 0.2s;
+    }
+    .saved-pax-card.selected .saved-pax-checkbox {
+      border-color: #27ae60;
+      background: #27ae60;
+    }
+    .seat-assigned-badge {
+      position: absolute;
+      top: 6px; right: 36px;
+      background: #27ae60;
+      color: white;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+    .quick-fill-tip {
+      font-size: 0.8rem;
+      color: #95a5a6;
+      margin-top: 0.75rem;
+      margin-bottom: 0;
+    }
+
+    /* Passenger Form */
+    .passenger-form {
+      background: white;
+      border-radius: 10px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      border-left: 4px solid #3498db;
+      transition: border-color 0.3s;
+    }
+    .passenger-form.autofilled { border-left-color: #27ae60; }
+
+    .passenger-form h3 {
+      color: #2c3e50;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .seat-badge {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.9rem;
+    }
+    .autofill-badge {
+      background: #27ae60;
+      color: white;
+      padding: 0.2rem 0.6rem;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      animation: fadeIn 0.4s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    label { display: block; margin-bottom: 0.5rem; font-weight: 600; }
+    input, select {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 1rem;
+      transition: border-color 0.3s, background 0.3s;
+    }
+    input:focus, select:focus { outline: none; border-color: #3498db; }
+    input.autofilled-field { border-color: #27ae60; background: #f0fff4; }
+    .id-info { font-size: 0.85rem; color: #7f8c8d; margin-top: 0.25rem; }
+
+    .btn { border: none; cursor: pointer; border-radius: 6px; font-weight: 600; transition: all 0.3s ease; }
+    .btn-primary { background: #3498db; color: white; }
+    .btn-primary:hover { background: #2980b9; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #e74c3c; color: white; padding: 0.7rem 1.5rem;
+      border-radius: 8px; font-weight: 600; font-size: 0.9rem;
+      z-index: 9999; box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      animation: toastIn 0.3s ease;
+    }
+    @keyframes toastIn { from { opacity: 0; transform: translateX(-50%) translateY(10px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+
+    @media (max-width: 768px) {
+      .form-row { grid-template-columns: 1fr; }
+      .saved-passengers-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 480px) {
+      .saved-passengers-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body style="background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('/images/train-bg.jpg') no-repeat center center fixed; background-size: cover; min-height: 100vh;">
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="/home" style="text-decoration:none; color:inherit;">
+        <h1 class="logo">🚂 RailBook</h1>
+      </a>
+      <div class="nav-links" style="display:flex; align-items:center; gap: 1rem;">
+        <a href="/home" style="color: #ecf0f1; text-decoration: none; font-weight: 600;">Home</a>
+        <span style="color: rgba(255,255,255,0.5);">|</span>
+        <span>Welcome, <%= user.username ? user.username : user.email %></span>
+        <a href="/logout" style="color: #ecf0f1;">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <!-- Journey Summary -->
+    <div class="journey-summary">
+      <h3>Journey Summary</h3>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+        <div>
+          <p style="opacity:0.8;">Train</p>
+          <p style="font-size: 1.1rem; font-weight: 600;"><%= train.train_number %> - <%= train.train_name %></p>
+        </div>
+        <div>
+          <p style="opacity:0.8;">From</p>
+          <p style="font-size: 1.1rem; font-weight: 600;"><%= fromStation %></p>
+        </div>
+        <div>
+          <p style="opacity:0.8;">To</p>
+          <p style="font-size: 1.1rem; font-weight: 600;"><%= toStation %></p>
+        </div>
+        <div>
+          <p style="opacity:0.8;">Journey Date</p>
+          <p style="font-size: 1.1rem; font-weight: 600;"><%= new Date(date).toLocaleDateString('en-IN') %></p>
+        </div>
+        <div>
+          <p style="opacity:0.8;">Class</p>
+          <p style="font-size: 1.1rem; font-weight: 600;"><%= coachClass %></p>
+        </div>
+        <div>
+          <p style="opacity:0.8;">Total Amount</p>
+          <p style="font-size: 1.3rem; font-weight: 700;">₹<%= totalAmount %></p>
+        </div>
+      </div>
+    </div>
+
+    <h2 style="color: #2c3e50; text-align: center; margin-bottom: 1.5rem;">Enter Passenger Details</h2>
+
+    <!-- Quick Fill Section (injected by JS) -->
+    <div id="quickFillContainer"></div>
+
+    <form id="passengerForm">
+      <% seats.forEach((seat, index) => { %>
+        <div class="passenger-form" id="passengerForm_<%= index %>">
+          <h3>
+            <span>Passenger <%= index + 1 %></span>
+            <span class="seat-badge">Seat: <%= seat.seat_number %></span>
+            <span class="autofill-badge" id="autofillBadge_<%= index %>" style="display:none;">✓ Auto-filled</span>
+          </h3>
+
+          <input type="hidden" name="passengers[<%= index %>][seatId]" value="<%= seat.seat_id %>">
+
+          <div class="form-row">
+            <div>
+              <label>Full Name *</label>
+              <input type="text" name="passengers[<%= index %>][name]" required placeholder="As per ID proof" pattern="[A-Za-z\s]+" title="Only letters and spaces">
+            </div>
+            <div>
+              <label>Age *</label>
+              <input type="number" name="passengers[<%= index %>][age]" required min="0" max="120">
+            </div>
+            <div>
+              <label>Gender *</label>
+              <select name="passengers[<%= index %>][gender]" required>
+                <option value="">Select</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div>
+              <label>ID Proof Type *</label>
+              <select name="passengers[<%= index %>][idType]" required>
+                <option value="">Select</option>
+                <option value="Aadhar">Aadhar</option>
+                <option value="PAN">PAN</option>
+                <option value="Passport">Passport</option>
+                <option value="Voter ID">Voter ID</option>
+                <option value="Driving License">Driving License</option>
+              </select>
+            </div>
+            <div>
+              <label>ID Number *</label>
+              <input type="text" name="passengers[<%= index %>][idNumber]" required maxlength="20">
+              <p class="id-info">🔒 ID will be masked on ticket (e.g. XXXX-XXXX-1234)</p>
+            </div>
+            <div>
+              <label>Berth Preference</label>
+              <select name="passengers[<%= index %>][berthPreference]">
+                <option value="No Preference">No Preference</option>
+                <option value="Lower">Lower</option>
+                <option value="Middle">Middle</option>
+                <option value="Upper">Upper</option>
+                <option value="Side Lower">Side Lower</option>
+                <option value="Side Upper">Side Upper</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div>
+              <label>Meal Preference</label>
+              <select name="passengers[<%= index %>][mealPreference]">
+                <option value="None">No Meal</option>
+                <option value="Vegetarian">🥗 Vegetarian (+₹100)</option>
+                <option value="Non-Vegetarian">🍗 Non-Vegetarian (+₹150)</option>
+                <option value="Jain">🌱 Jain (+₹120)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      <% }); %>
+
+      <!-- Booking Summary -->
+      <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 8px; margin-top: 2rem; border: 2px solid #3498db;">
+        <h3 style="margin-top: 0; color: #2c3e50;">Booking Summary</h3>
+        <div style="background: white; padding: 1rem; border-radius: 5px;">
+          <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px dashed #ddd;">
+            <span>Base Fare (<%= seats.length %> seat<%= seats.length > 1 ? 's' : '' %> × ₹<%= price %>):</span>
+            <span id="base-amount" style="font-weight: 600;">₹<%= price * seats.length %></span>
+          </div>
+          <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px dashed #ddd;">
+            <span>Meal Charges:</span>
+            <span id="meal-amount" style="font-weight: 600;">₹0</span>
+          </div>
+          <div id="gst-row" style="display: none; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px dashed #ddd;">
+            <span style="color: #e67e22;">GST @ 5%:</span>
+            <span id="gst-amount" style="font-weight: 600; color: #e67e22;">₹0</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; padding: 0.75rem 0; margin-top: 0.5rem; border-top: 2px solid #3498db;">
+            <strong>Total Amount:</strong>
+            <strong id="total-amount" style="font-size: 1.3rem; color: #3498db;">₹<%= price * seats.length %></strong>
+          </div>
+        </div>
+        <% if (['1AC', '2AC', '3AC'].includes(coachClass)) { %>
+          <div style="background: #fff3cd; padding: 0.75rem; border-radius: 5px; margin-top: 1rem;">
+            <strong style="color: #856404;">ℹ️ Note:</strong>
+            <span style="color: #856404;">5% GST is applicable for AC class bookings.</span>
+          </div>
+        <% } %>
+      </div>
+
+      <div style="text-align: center; margin-top: 2rem;">
+        <button type="submit" class="btn btn-primary" style="padding: 1rem 3rem; font-size: 1.1rem;">
+          Proceed to Payment → Pay <span id="final-total">₹<%= price * seats.length %></span>
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+  // ===== PRICING LOGIC =====
+  document.addEventListener("DOMContentLoaded", function () {
+    const seats = <%- JSON.stringify(seats) %>;
+    const price = Number(<%= price %>);
+    const coachClass = "<%= coachClass %>";
+
+    const baseAmountEl  = document.getElementById("base-amount");
+    const mealAmountEl  = document.getElementById("meal-amount");
+    const gstRowEl      = document.getElementById("gst-row");
+    const gstAmountEl   = document.getElementById("gst-amount");
+    const totalAmountEl = document.getElementById("total-amount");
+    const finalTotalEl  = document.getElementById("final-total");
+
+    const baseAmount = price * seats.length;
+    baseAmountEl.textContent = `₹${baseAmount.toFixed(2)}`;
+
+    let gstRate = 0;
+    if (['1AC', '2AC', '3AC'].includes(coachClass)) {
+      gstRowEl.style.display = "flex";
+      gstRate = 0.05;
+    }
+
+    function getMealPrice(type) {
+      return { "Vegetarian": 100, "Non-Vegetarian": 150, "Jain": 120, "None": 0 }[type] || 0;
+    }
+
+    function recalculateTotal() {
+      let mealTotal = 0;
+      seats.forEach((seat, index) => {
+        const mealSelect = document.querySelector(`select[name="passengers[${index}][mealPreference]"]`);
+        if (mealSelect) mealTotal += getMealPrice(mealSelect.value);
+      });
+      const subtotal  = baseAmount + mealTotal;
+      const gstAmount = Number((subtotal * gstRate).toFixed(2));
+      const total     = Number((subtotal + gstAmount).toFixed(2));
+
+      mealAmountEl.textContent  = `₹${mealTotal}`;
+      gstAmountEl.textContent   = `₹${gstAmount.toFixed(2)}`;
+      totalAmountEl.textContent = `₹${total.toFixed(2)}`;
+      finalTotalEl.textContent  = `₹${total.toFixed(2)}`;
+      return { baseAmount: Number(baseAmount.toFixed(2)), mealTotal, gstAmount, total };
+    }
+
+    seats.forEach((seat, index) => {
+      const mealSelect = document.querySelector(`select[name="passengers[${index}][mealPreference]"]`);
+      if (mealSelect) mealSelect.addEventListener("change", recalculateTotal);
+    });
+
+    recalculateTotal();
+
+    // Form Submit
+    document.getElementById("passengerForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const passengers = [];
+      let hasErrors = false;
+
+      seats.forEach((seat, index) => {
+        const name    = document.querySelector(`input[name="passengers[${index}][name]"]`);
+        const age     = document.querySelector(`input[name="passengers[${index}][age]"]`);
+        const gender  = document.querySelector(`select[name="passengers[${index}][gender]"]`);
+        const idType  = document.querySelector(`select[name="passengers[${index}][idType]"]`);
+        const idNumber= document.querySelector(`input[name="passengers[${index}][idNumber]"]`);
+        const berth   = document.querySelector(`select[name="passengers[${index}][berthPreference]"]`);
+        const meal    = document.querySelector(`select[name="passengers[${index}][mealPreference]"]`);
+
+        if (!name?.value || !age?.value || !gender?.value || !idType?.value || !idNumber?.value) {
+          alert(`Please fill all required fields for Passenger ${index + 1} (Seat: ${seat.seat_number})`);
+          hasErrors = true;
+          return;
+        }
+
+        const tVal = idType.value;
+        const nVal = idNumber.value.trim();
+        const rules = {
+          'Aadhar': { regex: /^[0-9]{12}$/, msg: 'exactly 12 numbers' },
+          'PAN': { regex: /^[A-Za-z0-9]{10}$/, msg: 'exactly 10 alphanumeric characters' },
+          'Passport': { regex: /^[A-Za-z0-9]{8}$/, msg: 'exactly 8 alphanumeric characters' },
+          'Voter ID': { regex: /^[A-Za-z0-9]{10}$/, msg: 'exactly 10 alphanumeric characters' },
+          'Driving License': { regex: /^[A-Za-z0-9]{16}$/, msg: 'exactly 16 alphanumeric characters' }
+        };
+
+        if (rules[tVal] && !rules[tVal].regex.test(nVal)) {
+          alert(`Invalid ID Number for Passenger ${index + 1}. ${tVal} must be ${rules[tVal].msg}.`);
+          hasErrors = true;
+          return;
+        }
+        passengers.push({
+          seatId: seat.seat_id,
+          name: name.value.trim(),
+          age: parseInt(age.value),
+          gender: gender.value,
+          idType: idType.value,
+          idNumber: idNumber.value.trim(),
+          berthPreference: berth?.value || 'No Preference',
+          mealPreference: meal?.value || 'None'
+        });
+      });
+
+      if (hasErrors) return;
+
+      const amounts = recalculateTotal();
+      const payload = {
+        trainId: "<%= trainId %>",
+        date: "<%= date %>",
+        fromStation: "<%= fromStation %>",
+        toStation: "<%= toStation %>",
+        fromOrder: parseInt("<%= fromOrder %>"),
+        toOrder: parseInt("<%= toOrder %>"),
+        coachClass,
+        pricePerSeat: Number(price.toFixed(2)),
+        baseAmount: amounts.baseAmount,
+        mealAmount: amounts.mealTotal,
+        gstAmount: amounts.gstAmount,
+        totalAmount: amounts.total,
+        passengers
+      };
+
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "Processing..."; submitBtn.style.opacity = "0.6"; }
+
+      fetch("/submit-passenger-details", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      })
+      .then(res => res.ok ? res.json() : res.json().then(d => { throw new Error(d.error || `Server error: ${res.status}`); }))
+      .then(data => {
+        if (data.bookingId) {
+          window.location.href = `/payment/${data.bookingId}`;
+        } else {
+          throw new Error("No booking ID received");
+        }
+      })
+      .catch(err => {
+        alert("Booking Failed:\n\n" + err.message + "\n\nPlease try again.");
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = `Proceed to Payment → Pay <span id="final-total">₹${amounts.total.toFixed(2)}</span>`;
+          submitBtn.style.opacity = "1";
+        }
+      });
+    });
+  });
+
+  // ===== SAVED PASSENGER QUICK FILL =====
+  let savedPassengers = [];
+  let selectedSavedPassengers = new Set(); // indices into savedPassengers
+
+  async function loadSavedPassengersPD() {
+    try {
+      const res  = await fetch('/api/saved-passengers');
+      const data = await res.json();
+      savedPassengers = data.passengers || [];
+      if (savedPassengers.length > 0) renderQuickFillSection();
+    } catch (err) {
+      console.error('Error loading saved passengers:', err);
+    }
+  }
+
+  function renderQuickFillSection() {
+    const seats    = <%- JSON.stringify(seats) %>;
+    const maxSelect = seats.length; // ✅ KEY FIX: max = number of seats booked
+
+    const container = document.getElementById('quickFillContainer');
+    container.innerHTML = `
+      <div class="quick-fill-section">
+        <div class="quick-fill-header">
+          <h3>👥 Quick Fill from Saved Passengers</h3>
+          <button class="btn-select-all" onclick="selectAllPassengers()">Select All</button>
+        </div>
+        <p class="quick-fill-subtitle">
+          Select passengers to auto-fill their details
+          (max <strong>${maxSelect}</strong> — one per seat)
+        </p>
+
+        <div class="assignment-preview" id="assignmentPreview">
+          <div class="assignment-preview-label">📋 Fill Assignment:</div>
+          <div class="assignment-list" id="assignmentList"></div>
+        </div>
+
+        <div class="saved-passengers-grid" id="savedPassengerCards"></div>
+
+        <p class="quick-fill-tip">✏️ You can still edit any auto-filled field below.</p>
+      </div>
+    `;
+
+    refreshCards();
+  }
+
+  function refreshCards() {
+    const seats     = <%- JSON.stringify(seats) %>;
+    const maxSelect  = seats.length;
+    const container  = document.getElementById('savedPassengerCards');
+    if (!container) return;
+
+    const selectedArr = Array.from(selectedSavedPassengers);
+
+    container.innerHTML = savedPassengers.map((p, idx) => {
+      const isSelected    = selectedSavedPassengers.has(idx);
+      const selectionOrder = selectedArr.indexOf(idx);
+      const assignedSeat  = isSelected ? seats[selectionOrder]?.seat_number : null;
+      const isDisabled    = !isSelected && selectedSavedPassengers.size >= maxSelect;
+
+      return `
+        <div class="saved-pax-card ${isSelected ? 'selected' : ''} ${isDisabled ? 'disabled' : ''}"
+             onclick="${isDisabled ? 'showToast()' : `toggleSaved(${idx})`}">
+          ${assignedSeat ? `<div class="seat-assigned-badge">Seat ${assignedSeat}</div>` : ''}
+          <div class="saved-pax-checkbox">${isSelected ? '✓' : ''}</div>
+          <div class="saved-pax-name">${p.passenger_name}</div>
+          <div class="saved-pax-info">${p.age} yrs • ${p.gender} • ${p.id_type}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function toggleSaved(idx) {
+    const seats      = <%- JSON.stringify(seats) %>;
+    const maxSelect   = seats.length;
+
+    if (selectedSavedPassengers.has(idx)) {
+      selectedSavedPassengers.delete(idx);
+    } else {
+      if (selectedSavedPassengers.size >= maxSelect) { showToast(); return; }
+      selectedSavedPassengers.add(idx);
+    }
+    refreshCards();
+    updateAssignmentPreview();
+    autoFill();
+  }
+
+  function selectAllPassengers() {
+    const seats      = <%- JSON.stringify(seats) %>;
+    const maxSelect   = seats.length;
+    selectedSavedPassengers.clear();
+    for (let i = 0; i < Math.min(savedPassengers.length, maxSelect); i++) {
+      selectedSavedPassengers.add(i);
+    }
+    refreshCards();
+    updateAssignmentPreview();
+    autoFill();
+  }
+
+  function updateAssignmentPreview() {
+    const seats      = <%- JSON.stringify(seats) %>;
+    const preview    = document.getElementById('assignmentPreview');
+    const list       = document.getElementById('assignmentList');
+    if (!preview || !list) return;
+
+    const selected = Array.from(selectedSavedPassengers);
+    if (selected.length === 0) { preview.style.display = 'none'; return; }
+
+    preview.style.display = 'block';
+    list.innerHTML = selected.map((pIdx, formIdx) => {
+      const p    = savedPassengers[pIdx];
+      const seat = seats[formIdx];
+      return `<span class="assignment-chip">${p.passenger_name.split(' ')[0]} → Seat ${seat?.seat_number || (formIdx + 1)}</span>`;
+    }).join('');
+  }
+
+  function autoFill() {
+    const seats        = <%- JSON.stringify(seats) %>;
+    const selectedArr  = Array.from(selectedSavedPassengers);
+
+    // Fill selected
+    selectedArr.forEach((pIdx, formIdx) => {
+      const p = savedPassengers[pIdx];
+      if (!p) return;
+      setField(`passengers[${formIdx}][name]`,    p.passenger_name, true);
+      setField(`passengers[${formIdx}][age]`,     p.age,            true);
+      setField(`passengers[${formIdx}][gender]`,  p.gender,         true);
+      setField(`passengers[${formIdx}][idType]`,  p.id_type,        true);
+      setField(`passengers[${formIdx}][idNumber]`,p.id_number,      true);
+
+      // Badge & form highlight
+      const badge = document.getElementById(`autofillBadge_${formIdx}`);
+      if (badge) badge.style.display = 'inline-block';
+      const form = document.getElementById(`passengerForm_${formIdx}`);
+      if (form) form.classList.add('autofilled');
+    });
+
+    // Clear forms that are no longer selected (only if marked auto-filled)
+    for (let formIdx = selectedArr.length; formIdx < seats.length; formIdx++) {
+      const nameEl = document.querySelector(`input[name="passengers[${formIdx}][name]"]`);
+      if (nameEl && nameEl.dataset.autofilled === 'true') {
+        clearFormFields(formIdx);
+        const badge = document.getElementById(`autofillBadge_${formIdx}`);
+        if (badge) badge.style.display = 'none';
+        const form = document.getElementById(`passengerForm_${formIdx}`);
+        if (form) form.classList.remove('autofilled');
+      }
+    }
+  }
+
+  function setField(name, value, markAutofilled) {
+    const el = document.querySelector(`[name="${name}"]`);
+    if (!el) return;
+    el.value = value;
+    if (markAutofilled) {
+      el.dataset.autofilled = 'true';
+      el.classList.add('autofilled-field');
+      setTimeout(() => el.classList.remove('autofilled-field'), 1600);
+    }
+  }
+
+  function clearFormFields(formIdx) {
+    ['name','age','gender','idType','idNumber'].forEach(field => {
+      const el = document.querySelector(`[name="passengers[${formIdx}][${field}]"]`);
+      if (el) { el.value = ''; el.dataset.autofilled = 'false'; }
+    });
+  }
+
+  function showToast() {
+    const seats   = <%- JSON.stringify(seats) %>;
+    const existing = document.querySelector('.toast');
+    if (existing) existing.remove();
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.textContent = `Max ${seats.length} passenger${seats.length > 1 ? 's' : ''} can be selected (one per seat)`;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 2500);
+  }
+
+  // Init
+  window.addEventListener('DOMContentLoaded', loadSavedPassengersPD);
+  </script>
+</body>
+</html>

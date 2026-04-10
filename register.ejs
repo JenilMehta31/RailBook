@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register - Railway Management System</title>
+  <link rel="stylesheet" href="/css/style.css">
+
+  
+
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="logo-section">
+        <a href="/login" style="text-decoration:none;">
+          <h1 class="logo" style="margin:0;">🚂 RailBook</h1>
+        </a>
+        <div class="tagline">Safety | Security | Punctuality</div>
+      </div>
+
+      <div class="nav-right">
+        <div class="live-clock">
+          <div class="clock-time" id="liveTime">00:00:00</div>
+          <div class="clock-date" id="liveDate">Loading...</div>
+        </div>
+
+        <div class="nav-links">
+          <a href="/login">Login</a>
+          <span style="color: #7f8c8d;">|</span>
+          <a href="/register">Register</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="search-card" style="max-width: 400px; margin: 3rem auto;">
+      <h3>Create New Account</h3>
+
+      <% if (message) { %>
+        <% if (message.includes('successful')) { %>
+          <div
+            style="background: #d4edda; color: #155724; padding: 1.5rem; border-radius: 8px; margin-bottom: 1rem; text-align: center; border: 2px solid #28a745;">
+            <div style="font-size: 3rem; margin-bottom: 0.5rem;">✓</div>
+            <strong style="font-size: 1.2rem;">
+              <%= message %>
+            </strong>
+            <p style="margin-top: 1rem; font-size: 0.95rem; color: #28a745;">Redirecting to login page in <span
+                id="countdown">3</span> seconds...</p>
+          </div>
+          <script>
+            let seconds = 3;
+            const countdownElement = document.getElementById('countdown');
+
+            const interval = setInterval(() => {
+              seconds--;
+              if (countdownElement) {
+                countdownElement.textContent = seconds;
+              }
+
+              if (seconds <= 0) {
+                clearInterval(interval);
+                window.location.href = '/login';
+              }
+            }, 1000);
+          </script>
+          <% } else { %>
+            <div
+              style="background: #f8d7da; color: #721c24; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; text-align: center; border: 2px solid #f5c6cb;">
+              <div style="font-size: 2rem; margin-bottom: 0.5rem;">✗</div>
+              <strong>
+                <%= message %>
+              </strong>
+            </div>
+            <% } %>
+              <% } %>
+
+                <% if (!message || !message.includes('successful')) { %>
+                  <form method="POST" action="/register" id="registerForm">
+                    <div class="form-group">
+                      <label for="email">Email Address:</label>
+                      <input type="email" id="email" name="email" required placeholder="Enter your email" autofocus>
+                    </div>
+
+                    <div class="form-group">
+                      <label for="mobile">Mobile Number:</label>
+                      <input type="tel" id="mobile" name="mobile" required placeholder="Enter 10-digit mobile number"
+                        pattern="[6-9][0-9]{9}" maxlength="10" title="Enter a valid 10-digit Indian mobile number">
+                      <small style="color: #7f8c8d; font-size: 0.85rem; display: block; margin-top: 0.25rem;">
+                        OTP will be sent to this number during login
+                      </small>
+                    </div>
+
+                    <div class="form-group">
+                      <label for="password">Password:</label>
+                      <input type="password" id="password" name="password" required
+                        placeholder="Enter password (min 6 characters)" minlength="6">
+                      <small style="color: #7f8c8d; font-size: 0.85rem; display: block; margin-top: 0.25rem;">
+                        Must be at least 6 characters long
+                      </small>
+                    </div>
+
+                    <div class="form-group">
+                      <label for="passwordConfirm">Confirm Password:</label>
+                      <input type="password" id="passwordConfirm" name="passwordConfirm" required
+                        placeholder="Confirm your password" minlength="6">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+                      Register
+                    </button>
+                  </form>
+
+                  <div
+                    style="text-align: center; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid #ecf0f1;">
+                    <p style="color: #7f8c8d;">Already have an account?</p>
+                    <a href="/login" class="btn btn-secondary"
+                      style="width: 100%; margin-top: 0.5rem; display: inline-block; text-decoration: none;">
+                      Login Here
+                    </a>
+                  </div>
+                  <% } %>
+
+                    
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const form = document.getElementById('registerForm');
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          const password = document.getElementById('password').value;
+          const passwordConfirm = document.getElementById('passwordConfirm').value;
+
+          if (password !== passwordConfirm) {
+            e.preventDefault();
+
+            // Create error message
+            const errorDiv = document.createElement('div');
+            errorDiv.style.cssText = 'background: #f8d7da; color: #721c24; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; text-align: center; border: 2px solid #f5c6cb;';
+            errorDiv.innerHTML = '<div style="font-size: 2rem; margin-bottom: 0.5rem;">✗</div><strong>Passwords do not match!</strong>';
+
+            // Remove any existing error messages
+            const existingError = document.querySelector('.password-error');
+            if (existingError) {
+              existingError.remove();
+            }
+
+            errorDiv.className = 'password-error';
+            form.parentElement.insertBefore(errorDiv, form);
+
+            // Scroll to error
+            errorDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            // Remove error after 5 seconds
+            setTimeout(() => {
+              errorDiv.remove();
+            }, 5000);
+          }
+        });
+      }
+    });
+  </script>
+
+  <script>
+    function updateClock() {
+      const now = new Date();
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+      const timeEl = document.getElementById('liveTime');
+      if (timeEl) timeEl.textContent = `${hours}:${minutes}:${seconds}`;
+      const options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
+      const dateEl = document.getElementById('liveDate');
+      if (dateEl) dateEl.textContent = now.toLocaleDateString('en-IN', options);
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+  </script>
+</body>
+
+</html>

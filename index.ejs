@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Railway Management System - Home</title>
+  <link rel="stylesheet" href="/css/style.css">
+
+  <style>
+    body {
+      font-family: 'Inter', 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+    }
+    .custom-select {
+      position: relative;
+    }
+    .custom-select select {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 1rem;
+      background: white;
+      cursor: pointer;
+    }
+    .custom-select select:focus {
+      outline: none;
+      border-color: #3498db;
+    }
+    .pricing-info {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 2rem;
+      border-radius: 10px;
+      margin-top: 2rem;
+      text-align: center;
+    }
+    .pricing-info h3 {
+      margin-bottom: 1rem;
+    }
+    .pricing-features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+    .pricing-feature {
+      background: rgba(255,255,255,0.2);
+      padding: 1rem;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="logo-section">
+        <a href="/home" style="text-decoration:none;">
+          <h1 class="logo" style="margin:0;">🚂 RailBook</h1>
+        </a>
+        <div class="tagline">Safety | Security | Punctuality</div>
+      </div>
+
+      <div class="nav-right">
+        <div class="live-clock">
+          <div class="clock-time" id="liveTime">00:00:00</div>
+          <div class="clock-date" id="liveDate">Loading...</div>
+        </div>
+
+        <div class="nav-links">
+          <a href="/home">Home</a>
+          <span style="color: #7f8c8d;">|</span>
+          <span>Welcome, <%= typeof user !== 'undefined' && user ? (user.username || user.email.split('@')[0]) : 'Traveler' %></span>
+          <a href="/logout" style="color: #e74c3c;">Logout</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="hero">
+      <h2>Welcome to Railway Booking System</h2>
+      <p>Book your train tickets online with smart dynamic pricing</p>
+    </div>
+
+    <div class="search-card">
+      <h3>Search Trains</h3>
+      <form id="searchForm">
+        <div class="form-group custom-select">
+          <label for="from">From:</label>
+          <select id="from" name="from" required>
+            <option value="">-- Select Departure Station --</option>
+          </select>
+        </div>
+
+        <div class="form-group custom-select">
+          <label for="to">To:</label>
+          <select id="to" name="to" required>
+            <option value="">-- Select Destination Station --</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="date">Date:</label>
+          <input type="date" id="date" name="date" required>
+        </div>
+
+        <button type="button" class="btn btn-primary" onclick="handleLogin()">Search & Login</button>
+      </form>
+    </div>
+
+    <div class="pricing-info">
+      <h3>🎯 Smart Dynamic Pricing</h3>
+      <p>Get the best fares with our intelligent pricing system</p>
+      <div class="pricing-features">
+        <div class="pricing-feature">
+          <div style="font-size: 2rem; margin-bottom: 0.5rem;">📅</div>
+          <strong>Early Bird Discount</strong>
+          <p style="font-size: 0.9rem; margin-top: 0.5rem;">Save up to 20% by booking 30+ days in advance</p>
+        </div>
+        <div class="pricing-feature">
+          <div style="font-size: 2rem; margin-bottom: 0.5rem;">💺</div>
+          <strong>Dynamic Seat Pricing</strong>
+          <p style="font-size: 0.9rem; margin-top: 0.5rem;">Lower prices when seats are available</p>
+        </div>
+        <div class="pricing-feature">
+          <div style="font-size: 2rem; margin-bottom: 0.5rem;">⚡</div>
+          <strong>Real-time Updates</strong>
+          <p style="font-size: 0.9rem; margin-top: 0.5rem;">Prices adjust based on demand</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-section">
+      <h3>Why Book With Us?</h3>
+      <div class="info-cards">
+        <div class="info-card">
+          <div class="info-icon">✓</div>
+          <h4>Safe & Secure</h4>
+          <p>Secure payment gateway for all transactions</p>
+        </div>
+        <div class="info-card">
+          <div class="info-icon">⚡</div>
+          <h4>Quick Booking</h4>
+          <p>Book your tickets in just a few clicks</p>
+        </div>
+        <div class="info-card">
+          <div class="info-icon">📱</div>
+          <h4>Easy Access</h4>
+          <p>Access your bookings anytime, anywhere</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Login Modal -->
+  <div id="loginModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal()">&times;</span>
+      <h2>Login</h2>
+      <form id="loginForm" method="POST" action="/login">
+        <div class="form-group">
+          <label for="email">Email:</label>
+          <input type="email" id="email" name="email" required>
+        </div>
+        <div class="form-group">
+          <label for="password">Password:</label>
+          <input type="password" id="password" name="password" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Login</button>
+      </form>
+      <p style="text-align: center; margin-top: 1rem;">Don't have an account? <a href="/register">Register here</a></p>
+    </div>
+  </div>
+
+  <script>
+    let stations = [];
+
+    // Load stations on page load
+    window.addEventListener('load', function() {
+      fetch('/api/stations')
+        .then(res => res.json())
+        .then(data => {
+          stations = data;
+          populateStationDropdowns();
+        })
+        .catch(err => console.error('Error loading stations:', err));
+      
+      // Set minimum date to today
+      document.getElementById('date').min = new Date().toISOString().split('T')[0];
+    });
+
+    function populateStationDropdowns() {
+      const fromSelect = document.getElementById('from');
+      const toSelect = document.getElementById('to');
+      
+      stations.forEach(station => {
+        const option1 = document.createElement('option');
+        option1.value = station;
+        option1.textContent = station;
+        fromSelect.appendChild(option1);
+        
+        const option2 = document.createElement('option');
+        option2.value = station;
+        option2.textContent = station;
+        toSelect.appendChild(option2);
+      });
+    }
+
+    function handleLogin() {
+      const from = document.getElementById('from').value;
+      const to = document.getElementById('to').value;
+      const date = document.getElementById('date').value;
+      
+      if (!from || !to || !date) {
+        alert('Please fill all fields');
+        return;
+      }
+
+      if (from === to) {
+        alert('From and To stations cannot be same');
+        return;
+      }
+
+      // Show login modal
+      document.getElementById('loginModal').style.display = 'block';
+      
+      // Store search data
+      document.getElementById('loginForm').onsubmit = function(e) {
+        e.preventDefault();
+        const formData = new FormData(this);
+        
+        fetch('/login', {
+          method: 'POST',
+          body: new URLSearchParams(formData)
+        }).then(response => {
+          if (response.ok) {
+            sessionStorage.setItem('searchData', JSON.stringify({ from, to, date }));
+            window.location.href = '/search';
+          } else {
+            alert('Login failed');
+          }
+        });
+      };
+    }
+
+    function closeModal() {
+      document.getElementById('loginModal').style.display = 'none';
+    }
+
+    window.onclick = function(event) {
+      const modal = document.getElementById('loginModal');
+      if (event.target === modal) {
+        modal.style.display = 'none';
+      }
+    }
+  </script>
+
+  <script>
+    function updateClock() {
+      const now = new Date();
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+      const timeEl = document.getElementById('liveTime');
+      if (timeEl) timeEl.textContent = `${hours}:${minutes}:${seconds}`;
+      const options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
+      const dateEl = document.getElementById('liveDate');
+      if (dateEl) dateEl.textContent = now.toLocaleDateString('en-IN', options);
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+  </script>
+</body>
+</html>

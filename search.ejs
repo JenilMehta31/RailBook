@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book Train Tickets - RailBook</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+    }
+
+    /* Enhanced Navbar with Clock */
+    .navbar {
+      background: #fff;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      padding: 0;
+    }
+
+    .nav-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+    }
+
+    .logo-section {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .logo {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: #2c3e50;
+      margin: 0;
+    }
+
+    .tagline {
+      font-size: 0.75rem;
+      color: #7f8c8d;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      border-left: 2px solid #e0e0e0;
+      padding-left: 1rem;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .live-clock {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      font-family: 'Courier New', monospace;
+    }
+
+    .clock-time {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #2c3e50;
+      letter-spacing: 1px;
+    }
+
+    .clock-date {
+      font-size: 0.8rem;
+      color: #7f8c8d;
+      margin-top: 2px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .nav-links a,
+    .nav-links span {
+      color: #2c3e50;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+      transition: color 0.3s;
+    }
+
+    .nav-links a:hover {
+      color: #667eea;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+    }
+
+    /* IRCTC Style Booking Card */
+    .booking-card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+      overflow: hidden;
+      margin-bottom: 2rem;
+    }
+
+    .booking-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 1.5rem 2rem;
+      color: #fff;
+    }
+
+    .booking-header h2 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+
+    .booking-header p {
+      font-size: 0.9rem;
+      opacity: 0.95;
+    }
+
+    .booking-form {
+      padding: 2rem;
+    }
+
+    /* Station Search Input with Autocomplete */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr auto;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .input-group {
+      position: relative;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #2c3e50;
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .station-input-wrapper {
+      position: relative;
+    }
+
+    .station-input {
+      width: 100%;
+      padding: 0.9rem 1rem;
+      padding-left: 2.5rem;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 500;
+      color: #2c3e50;
+      transition: all 0.3s;
+      background: #f8f9fa;
+    }
+
+    .station-input:focus {
+      outline: none;
+      border-color: #667eea;
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 0.8rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.1rem;
+      color: #7f8c8d;
+      pointer-events: none;
+    }
+
+    /* Autocomplete Dropdown */
+    .autocomplete-dropdown {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border: 2px solid #667eea;
+      border-top: none;
+      border-radius: 0 0 8px 8px;
+      max-height: 250px;
+      overflow-y: auto;
+      z-index: 1000;
+      display: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .autocomplete-dropdown.active {
+      display: block;
+    }
+
+    .autocomplete-item {
+      padding: 0.8rem 1rem;
+      cursor: pointer;
+      transition: background 0.2s;
+      font-size: 0.95rem;
+      color: #2c3e50;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .autocomplete-item:hover,
+    .autocomplete-item.selected {
+      background: #f0f4ff;
+      color: #667eea;
+      font-weight: 600;
+    }
+
+    .autocomplete-item:last-child {
+      border-bottom: none;
+    }
+
+    .no-results {
+      padding: 1rem;
+      text-align: center;
+      color: #7f8c8d;
+      font-size: 0.9rem;
+    }
+
+    /* Date Input */
+    input[type="date"] {
+      width: 100%;
+      padding: 0.9rem 1rem;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 500;
+      color: #2c3e50;
+      transition: all 0.3s;
+      background: #f8f9fa;
+    }
+
+    input[type="date"]:focus {
+      outline: none;
+      border-color: #667eea;
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    /* Search Button */
+    .search-btn {
+      align-self: flex-end;
+      padding: 0.9rem 2.5rem;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    .search-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    .search-btn:active {
+      transform: translateY(0);
+    }
+
+    /* Swap Button */
+    .swap-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: #fff;
+      border: 2px solid #667eea;
+      color: #667eea;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.2rem;
+      transition: all 0.3s;
+      z-index: 10;
+    }
+
+    .swap-btn:hover {
+      background: #667eea;
+      color: #fff;
+      transform: translate(-50%, -50%) rotate(180deg);
+    }
+
+    /* Results Section */
+    .results-section {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+      overflow: hidden;
+    }
+
+    .results-header {
+      background: #f8f9fa;
+      padding: 1.5rem 2rem;
+      border-bottom: 2px solid #e0e0e0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .results-header h3 {
+      font-size: 1.3rem;
+      color: #2c3e50;
+      font-weight: 700;
+    }
+
+    .results-info {
+      background: #e3f2fd;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      color: #1976d2;
+      font-weight: 600;
+    }
+
+    .train-results {
+      padding: 2rem;
+      min-height: 200px;
+    }
+
+    /* Coach Classes Grid */
+    .coach-classes {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 0.6rem;
+      margin-top: 0.5rem;
+    }
+
+    .coach-option {
+      background: white;
+      padding: 0.6rem 0.4rem;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .coach-option:hover {
+      border-color: #667eea;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+      background: #f8faff;
+    }
+
+    .coach-option.selected {
+      border-color: #667eea;
+      background: #ebf4ff;
+    }
+
+    .coach-name {
+      font-weight: 700;
+      color: #2d3748;
+      font-size: 0.95rem;
+      margin-bottom: 0.1rem;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .coach-full-name {
+      font-size: 0.65rem;
+      color: #718096;
+      margin-bottom: 0.35rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .coach-price {
+      font-size: 1rem;
+      color: #38a169;
+      font-weight: 700;
+    }
+
+    .coach-available {
+      font-size: 0.75rem;
+      color: #718096;
+      margin-top: 0;
+      max-height: 0;
+      opacity: 0;
+      transition: all 0.3s ease;
+      overflow: hidden;
+    }
+
+    .coach-option:hover .coach-available {
+      max-height: 20px;
+      opacity: 1;
+      margin-top: 0.35rem;
+    }
+
+    .no-seats {
+      opacity: 0.6;
+      cursor: not-allowed;
+      background: #f7fafc;
+    }
+
+    .no-seats:hover {
+      transform: none;
+      border-color: #e2e8f0;
+      box-shadow: none;
+      background: #f7fafc;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .form-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .search-btn {
+        grid-column: 1 / -1;
+      }
+
+      .coach-classes {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .nav-container {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+      }
+
+      .tagline {
+        border-left: none;
+        border-top: 2px solid #e0e0e0;
+        padding-left: 0;
+        padding-top: 0.5rem;
+        margin-top: 0.5rem;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .coach-classes {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .live-clock {
+        align-items: center;
+      }
+    }
+
+    /* Modern Modal Styling */
+    .route-modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+    .route-modal-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .route-modal {
+      background: #ffffff;
+      border-radius: 16px;
+      width: 90%;
+      max-width: 500px;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      transform: translateY(20px) scale(0.95);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .route-modal-overlay.active .route-modal {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8fafc;
+      border-radius: 16px 16px 0 0;
+    }
+    .modal-header h3 {
+      margin: 0;
+      color: #1e293b;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+    .modal-close-btn {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      color: #64748b;
+      cursor: pointer;
+      line-height: 1;
+      padding: 0;
+      transition: color 0.2s;
+    }
+    .modal-close-btn:hover {
+      color: #ef4444;
+    }
+
+    .modal-body {
+      padding: 1.5rem;
+      overflow-y: auto;
+    }
+
+    /* Route Timeline */
+    .timeline {
+      position: relative;
+      padding-left: 20px;
+      margin: 0;
+      list-style: none;
+    }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 7px;
+      width: 2px;
+      background: #e2e8f0;
+    }
+    .timeline-item {
+      position: relative;
+      margin-bottom: 1.5rem;
+    }
+    .timeline-item:last-child {
+      margin-bottom: 0;
+    }
+    .timeline-dot {
+      position: absolute;
+      left: -17px;
+      top: 5px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #3b82f6;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 2px #e2e8f0;
+    }
+    .timeline-content {
+      padding-left: 0.5rem;
+    }
+    .timeline-station {
+      font-weight: 700;
+      color: #0f172a;
+      font-size: 1rem;
+      margin-bottom: 0.2rem;
+    }
+    .timeline-details {
+      display: flex;
+      gap: 1rem;
+      font-size: 0.8rem;
+      color: #64748b;
+    }
+    .timeline-time strong {
+      color: #334155;
+    }
+  </style>
+</head>
+
+<body style="background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('/images/train-bg.jpg') no-repeat center center fixed; background-size: cover; min-height: 100vh;">
+  <!-- Enhanced Navbar with Clock -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="logo-section">
+        <a href="/home" style="text-decoration:none;">
+          <h1 class="logo">🚂 RailBook</h1>
+        </a>
+        <div class="tagline">Safety | Security | Punctuality</div>
+      </div>
+
+      <div class="nav-right">
+        <div class="live-clock">
+          <div class="clock-time" id="liveTime">00:00:00</div>
+          <div class="clock-date" id="liveDate">Loading...</div>
+        </div>
+
+        <div class="nav-links">
+          <a href="/home">Home</a>
+          <span style="color: #7f8c8d;">|</span>
+          <span>Welcome, <%= user.username ? user.username : user.email %></span>
+          <a href="/logout" style="color: #e74c3c;">Logout</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <!-- IRCTC Style Booking Card -->
+    <div class="booking-card">
+      <div class="booking-header">
+        <h2>🎫 BOOK TRAIN TICKET</h2>
+        <p>Search trains between stations and choose your preferred class</p>
+      </div>
+
+      <div class="booking-form">
+        <form id="searchForm">
+          <div class="form-grid">
+            <!-- From Station with Autocomplete -->
+            <div class="input-group">
+              <label for="fromStation">From Station</label>
+              <div class="station-input-wrapper">
+                <span class="input-icon">🚉</span>
+                <input 
+                  type="text" 
+                  id="fromStation" 
+                  class="station-input" 
+                  placeholder="Enter departure station"
+                  autocomplete="off"
+                  required
+                >
+                <div class="autocomplete-dropdown" id="fromDropdown"></div>
+              </div>
+            </div>
+
+            <!-- Swap Button -->
+            <div style="position: relative; display: flex; align-items: flex-end; justify-content: center;">
+              <button type="button" class="swap-btn" onclick="swapStations()" title="Swap stations">
+                ⇄
+              </button>
+            </div>
+
+            <!-- To Station with Autocomplete -->
+            <div class="input-group">
+              <label for="toStation">To Station</label>
+              <div class="station-input-wrapper">
+                <span class="input-icon">🏁</span>
+                <input 
+                  type="text" 
+                  id="toStation" 
+                  class="station-input" 
+                  placeholder="Enter destination station"
+                  autocomplete="off"
+                  required
+                >
+                <div class="autocomplete-dropdown" id="toDropdown"></div>
+              </div>
+            </div>
+
+            <!-- Date -->
+            <div class="input-group">
+              <label for="journeyDate">Journey Date</label>
+              <input type="date" id="journeyDate" required>
+            </div>
+
+            <!-- Search Button -->
+            <button type="button" class="search-btn" onclick="searchTrains()">
+              🔍 Search
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Results Section -->
+    <div class="results-section">
+      <div class="results-header" style="display:flex; flex-direction:column; gap:1rem; align-items:stretch;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h3>Available Trains</h3>
+          <div class="results-info">💡 Select your preferred coach class</div>
+        </div>
+        
+        <!-- Filter Controls -->
+        <div style="display:flex; flex-wrap:wrap; gap:1rem; align-items:center; background:#f8fafc; border:1px solid #e2e8f0; padding:0.8rem 1rem; border-radius:8px;">
+          <p style="margin:0; font-size:0.85rem; font-weight:700; color:#4a5568; display:flex; align-items:center; gap:0.5rem;"><span style="font-size:1.1rem;">⚡</span> Quick Filters:</p>
+          
+          <select id="sortFilter" onchange="applyFilters()" style="padding:0.4rem 0.8rem; border-radius:6px; border:1px solid #cbd5e0; font-size:0.85rem; outline:none; background:white; color:#2d3748; cursor:pointer; font-weight:600;">
+            <option value="dep_asc">Departure (Earliest First)</option>
+            <option value="dep_desc">Departure (Latest First)</option>
+            <option value="arr_asc">Arrival (Earliest First)</option>
+            <option value="arr_desc">Arrival (Latest First)</option>
+          </select>
+          
+          <select id="timeFilter" onchange="applyFilters()" style="padding:0.4rem 0.8rem; border-radius:6px; border:1px solid #cbd5e0; font-size:0.85rem; outline:none; background:white; color:#2d3748; cursor:pointer; font-weight:600;">
+            <option value="all">Any Departure Time</option>
+            <option value="early_morning">Early Morning (12 AM - 6 AM)</option>
+            <option value="morning">Morning (6 AM - 12 PM)</option>
+            <option value="evening">Evening (12 PM - 6 PM)</option>
+            <option value="night">Night (6 PM - 12 AM)</option>
+          </select>
+        </div>
+      </div>
+      <div class="train-results" id="trainResults">
+        <p style="text-align: center; color: #7f8c8d; padding: 3rem;">
+          Enter travel details and click Search to see available trains
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== LIVE CLOCK ====================
+    function updateClock() {
+      const now = new Date();
+      
+      // Time
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+      document.getElementById('liveTime').textContent = `${hours}:${minutes}:${seconds}`;
+      
+      // Date
+      const options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
+      const dateStr = now.toLocaleDateString('en-IN', options);
+      document.getElementById('liveDate').textContent = dateStr;
+    }
+
+    // Update clock every second
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // ==================== STATION AUTOCOMPLETE ====================
+    let stations = [];
+    let selectedFromStation = '';
+    let selectedToStation = '';
+
+    // Load stations on page load
+    window.addEventListener('load', function() {
+      fetch('/api/stations')
+        .then(res => res.json())
+        .then(data => {
+          stations = data;
+          console.log('Loaded', stations.length, 'stations');
+        })
+        .catch(err => {
+          console.error('Error loading stations:', err);
+          alert('Failed to load stations');
+        });
+
+      // Set minimum date to today
+      document.getElementById('journeyDate').min = new Date().toISOString().split('T')[0];
+    });
+
+    // Autocomplete for From Station
+    const fromInput = document.getElementById('fromStation');
+    const fromDropdown = document.getElementById('fromDropdown');
+
+    fromInput.addEventListener('input', function() {
+      const query = this.value.trim().toUpperCase();
+      if (query.length < 1) {
+        fromDropdown.classList.remove('active');
+        return;
+      }
+
+      const matches = stations.filter(station => 
+        station.toUpperCase().includes(query)
+      ).slice(0, 10);
+
+      if (matches.length > 0) {
+        fromDropdown.innerHTML = matches.map(station => 
+          `<div class="autocomplete-item" onclick="selectFromStation('${station}')">${station}</div>`
+        ).join('');
+        fromDropdown.classList.add('active');
+      } else {
+        fromDropdown.innerHTML = '<div class="no-results">No matching stations found</div>';
+        fromDropdown.classList.add('active');
+      }
+    });
+
+    fromInput.addEventListener('focus', function() {
+      if (this.value.trim().length > 0) {
+        fromInput.dispatchEvent(new Event('input'));
+      }
+    });
+
+    function selectFromStation(station) {
+      selectedFromStation = station;
+      fromInput.value = station;
+      fromDropdown.classList.remove('active');
+    }
+
+    // Autocomplete for To Station
+    const toInput = document.getElementById('toStation');
+    const toDropdown = document.getElementById('toDropdown');
+
+    toInput.addEventListener('input', function() {
+      const query = this.value.trim().toUpperCase();
+      if (query.length < 1) {
+        toDropdown.classList.remove('active');
+        return;
+      }
+
+      const matches = stations.filter(station => 
+        station.toUpperCase().includes(query)
+      ).slice(0, 10);
+
+      if (matches.length > 0) {
+        toDropdown.innerHTML = matches.map(station => 
+          `<div class="autocomplete-item" onclick="selectToStation('${station}')">${station}</div>`
+        ).join('');
+        toDropdown.classList.add('active');
+      } else {
+        toDropdown.innerHTML = '<div class="no-results">No matching stations found</div>';
+        toDropdown.classList.add('active');
+      }
+    });
+
+    toInput.addEventListener('focus', function() {
+      if (this.value.trim().length > 0) {
+        toInput.dispatchEvent(new Event('input'));
+      }
+    });
+
+    function selectToStation(station) {
+      selectedToStation = station;
+      toInput.value = station;
+      toDropdown.classList.remove('active');
+    }
+
+    // Close dropdowns when clicking outside
+    document.addEventListener('click', function(e) {
+      if (!fromInput.contains(e.target) && !fromDropdown.contains(e.target)) {
+        fromDropdown.classList.remove('active');
+      }
+      if (!toInput.contains(e.target) && !toDropdown.contains(e.target)) {
+        toDropdown.classList.remove('active');
+      }
+    });
+
+    // Swap Stations Function
+    function swapStations() {
+      const tempValue = fromInput.value;
+      const tempSelected = selectedFromStation;
+      
+      fromInput.value = toInput.value;
+      selectedFromStation = selectedToStation;
+      
+      toInput.value = tempValue;
+      selectedToStation = tempSelected;
+    }
+
+    // ==================== SEARCH TRAINS ====================
+    let currentTrainsData = [];
+    let currentSearchDate = '';
+
+    function applyFilters() {
+      if (!currentTrainsData || currentTrainsData.length === 0) return;
+
+      const sortVal = document.getElementById('sortFilter').value;
+      const timeVal = document.getElementById('timeFilter').value;
+      
+      let filtered = [...currentTrainsData];
+
+      // Filter by Time of Day
+      if (timeVal !== 'all') {
+        filtered = filtered.filter(train => {
+          const hour = parseInt(train.departure_time.split(':')[0], 10);
+          if (timeVal === 'early_morning') return hour >= 0 && hour < 6;
+          if (timeVal === 'morning') return hour >= 6 && hour < 12;
+          if (timeVal === 'evening') return hour >= 12 && hour < 18;
+          if (timeVal === 'night') return hour >= 18 && hour < 24;
+          return true;
+        });
+      }
+
+      // Sort
+      filtered.sort((a, b) => {
+        if (sortVal === 'dep_asc') return a.departure_time.localeCompare(b.departure_time);
+        if (sortVal === 'dep_desc') return b.departure_time.localeCompare(a.departure_time);
+        if (sortVal === 'arr_asc') return a.arrival_time.localeCompare(b.arrival_time);
+        if (sortVal === 'arr_desc') return b.arrival_time.localeCompare(a.arrival_time);
+        return 0;
+      });
+
+      renderTrainsList(filtered, currentSearchDate);
+    }
+
+    function formatDate(dateString) {
+      const date = new Date(dateString);
+      const options = { day: 'numeric', month: 'short', year: 'numeric' };
+      return date.toLocaleDateString('en-IN', options);
+    }
+
+    function searchTrains() {
+      const from = fromInput.value.trim().toUpperCase();
+      const to = toInput.value.trim().toUpperCase();
+      const date = document.getElementById('journeyDate').value;
+
+      if (!from || !to || !date) {
+        alert('Please fill all fields');
+        return;
+      }
+
+      if (from === to) {
+        alert('From and To stations cannot be same');
+        return;
+      }
+
+      currentSearchDate = date;
+
+      const resultsDiv = document.getElementById('trainResults');
+      resultsDiv.innerHTML = '<p style="text-align: center; color: #7f8c8d; padding: 3rem;">🔄 Searching trains...</p>';
+
+      fetch('/search-trains', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ from, to, date })
+      })
+        .then(res => res.json())
+        .then(trains => {
+          currentTrainsData = trains;
+          applyFilters(); // This will render the list and apply current filters
+        })
+        .catch(err => {
+          console.error('Search error:', err);
+          resultsDiv.innerHTML = '<p style="color: #e74c3c; text-align: center; padding: 3rem;">❌ Error loading trains: ' + err.message + '</p>';
+        });
+    }
+
+    function renderTrainsList(trains, date) {
+      const resultsDiv = document.getElementById('trainResults');
+      resultsDiv.innerHTML = '';
+
+      if (trains.length === 0) {
+        resultsDiv.innerHTML = '<p style="text-align: center; color: #7f8c8d; padding: 3rem;">😔 No trains found matching your filter criteria.</p>';
+        return;
+      }
+
+      trains.forEach(train => {
+        const trainCard = document.createElement('div');
+        trainCard.style.cssText = 'background: white; border-radius: 12px; padding: 1rem 1.2rem; margin-bottom: 1.2rem; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid #eaeaea; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);';
+        
+        trainCard.onmouseenter = function() {
+          this.style.borderColor = '#667eea';
+          this.style.boxShadow = '0 8px 25px rgba(102, 126, 234, 0.15)';
+          this.style.transform = 'translateY(-2px)';
+        };
+        
+        trainCard.onmouseleave = function() {
+          this.style.borderColor = '#eaeaea';
+          this.style.boxShadow = '0 4px 15px rgba(0,0,0,0.05)';
+          this.style.transform = 'translateY(0)';
+        };
+
+        trainCard.innerHTML = `
+          <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed #e2e8f0; padding-bottom: 0.8rem; margin-bottom: 0.8rem;">
+            <div style="display: flex; align-items: center; gap: 0.8rem;">
+              <h4 style="color: #1a202c; font-size: 1.15rem; font-weight: 700; margin: 0;">${train.train_name}</h4>
+              <span style="background: #e2e8f0; color: #4a5568; font-size: 0.75rem; padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: 600;">#${train.train_number}</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 1rem;">
+              <div style="text-align: right;">
+                <p style="color: #718096; font-size: 0.7rem; margin-bottom: 0.1rem; text-transform: uppercase; font-weight: 600;">Distance</p>
+                <p style="color: #2d3748; font-weight: 700; font-size: 0.95rem; margin: 0;">${train.distance} km</p>
+              </div>
+              <a href="javascript:void(0)" onclick="fetchAndShowRoute('${train.id}', '${train.train_name}', '${train.train_number}')" style="background: #ebf4ff; color: #3182ce; font-size: 0.8rem; font-weight: 600; padding: 0.4rem 0.8rem; border-radius: 6px; text-decoration: none; transition: all 0.2s; border: 1px solid #bee3f8;">🗺 View Route</a>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr auto 1fr; gap: 1rem; align-items: center; margin-bottom: 0.8rem; padding: 0.8rem 1rem; background: #f8fafc; border-radius: 8px;">
+            <div>
+              <p style="color: #718096; font-size: 0.7rem; margin-bottom: 0.2rem; text-transform: uppercase; font-weight: 600;">Departure</p>
+              <p style="color: #1a202c; font-weight: 700; font-size: 1.25rem; margin: 0 0 0.1rem 0;">${train.departure_time}</p>
+              <p style="color: #4a5568; font-size: 0.85rem; font-weight: 600; margin: 0 0 0.1rem 0;">${train.from_station}</p>
+              <p style="color: #a0aec0; font-size: 0.75rem; margin: 0;">${formatDate(date)}</p>
+            </div>
+            
+            <div style="text-align: center; padding: 0 1rem; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+              <p style="font-size: 0.7rem; color: #718096; margin-bottom: 0.2rem; text-transform: uppercase; font-weight: 600;">Duration</p>
+              <p style="font-weight: 700; color: #2d3748; font-size: 1rem; margin: 0 0 0.2rem 0;">${train.duration}</p>
+              ${train.isMultiDay ? `
+                <span style="background: #feebc8; color: #c05621; padding: 0.15rem 0.5rem; border-radius: 12px; font-size: 0.65rem; font-weight: 700; border: 1px solid #fbd38d;">
+                  +${train.daysLater} day${train.daysLater > 1 ? 's' : ''}
+                </span>
+              ` : ''}
+              <div style="width: 100px; height: 2px; background: #cbd5e0; margin-top: 0.5rem; position: relative; display: flex; align-items: center; justify-content: center;">
+                  <span style="position: absolute; font-size: 1rem; background: #f8fafc; padding: 0 4px;">🚂</span>
+              </div>
+            </div>
+            
+            <div style="text-align: right;">
+              <p style="color: #718096; font-size: 0.7rem; margin-bottom: 0.2rem; text-transform: uppercase; font-weight: 600;">Arrival</p>
+              <p style="color: #1a202c; font-weight: 700; font-size: 1.25rem; margin: 0 0 0.1rem 0;">${train.arrival_time}</p>
+              <p style="color: #4a5568; font-size: 0.85rem; font-weight: 600; margin: 0 0 0.1rem 0;">${train.to_station}</p>
+              <p style="color: ${train.isMultiDay ? '#dd6b20' : '#a0aec0'}; font-size: 0.75rem; font-weight: ${train.isMultiDay ? '700' : 'normal'}; margin: 0;">
+                ${formatDate(train.arrival_date)}
+              </p>
+            </div>
+          </div>
+
+          <div>
+            <div class="coach-classes">
+              ${generateCoachOptions(train, date)}
+            </div>
+          </div>
+        `;
+
+        resultsDiv.appendChild(trainCard);
+      });
+    }
+
+    // Modal and Route Fetching Logic
+    const closeRouteModal = () => {
+      document.getElementById('routeModalOverlay').classList.remove('active');
+    };
+
+    function fetchAndShowRoute(trainId, trainName, trainNumber) {
+      document.getElementById('routeModalTitle').innerText = `${trainName} (#${trainNumber}) Route`;
+      document.getElementById('routeModalBody').innerHTML = '<p style="text-align:center; color:#64748b;">Loading route details...</p>';
+      document.getElementById('routeModalOverlay').classList.add('active');
+
+      fetch(`/api/train-route/${trainId}`)
+        .then(res => res.json())
+        .then(stations => {
+          if (!stations || stations.length === 0) {
+            document.getElementById('routeModalBody').innerHTML = '<p style="text-align:center; color:#ef4444;">Route information not available.</p>';
+            return;
+          }
+
+          let timelineHtml = '<ul class="timeline">';
+          stations.forEach((station, i) => {
+            const isFirst = i === 0;
+            const isLast = i === stations.length - 1;
+            let timeStr = '';
+
+            if (isFirst) {
+              timeStr = `<span>Departs: <strong>${station.departure_time}</strong></span>`;
+            } else if (isLast) {
+              timeStr = `<span>Arrives: <strong>${station.arrival_time}</strong></span>`;
+            } else {
+              timeStr = `<span>Arr: <strong>${station.arrival_time}</strong></span> <span>Dep: <strong>${station.departure_time}</strong></span>`;
+            }
+
+            timelineHtml += `
+              <li class="timeline-item">
+                <div class="timeline-dot" style="${isFirst || isLast ? 'background: #10b981; border-color: #fff;' : ''}"></div>
+                <div class="timeline-content">
+                  <div class="timeline-station">${station.station_name}</div>
+                  <div class="timeline-details">
+                    <span class="timeline-time">${timeStr}</span>
+                    <span>Dist: ${station.distance_from_start} km</span>
+                  </div>
+                </div>
+              </li>
+            `;
+          });
+          timelineHtml += '</ul>';
+
+          document.getElementById('routeModalBody').innerHTML = timelineHtml;
+        })
+        .catch(err => {
+          console.error(err);
+          document.getElementById('routeModalBody').innerHTML = '<p style="text-align:center; color:#ef4444;">Failed to load route details.</p>';
+        });
+    }
+
+    function generateCoachOptions(train, date) {
+      const coachClasses = [
+        { code: '1AC', name: 'First AC', multiplier: 3, icon: '⭐' },
+        { code: '2AC', name: 'Second AC', multiplier: 2, icon: '🌟' },
+        { code: '3AC', name: 'Third AC', multiplier: 1.5, icon: '✨' },
+        { code: 'SL', name: 'Sleeper', multiplier: 1, icon: '🛏️' },
+        { code: 'General', name: 'General', multiplier: 0.75, icon: '💺' }
+      ];
+
+      return coachClasses.map(coach => {
+        const classData = train.classes.find(c => c.coach_class === coach.code);
+        const available = classData ? classData.available_seats : 0;
+        const price = classData ? classData.price : Math.round(train.base_price * coach.multiplier);
+        const isAvailable = available > 0;
+
+        return `
+          <div class="coach-option ${!isAvailable ? 'no-seats' : ''}" 
+               onclick="${isAvailable ? `selectCoach('${train.id}', '${date}', '${train.from_station}', '${train.to_station}', '${coach.code}', ${train.from_order}, ${train.to_order}, ${price})` : 'void(0)'}">
+            <div class="coach-name">${coach.icon} ${coach.code}</div>
+            <div class="coach-full-name">${coach.name}</div>
+            <div class="coach-price">₹${price}</div>
+            <div class="coach-available" style="color: ${isAvailable ? '#27ae60' : '#e74c3c'}; font-weight: 600;">
+              ${isAvailable ? `${available} seats` : 'Sold Out'}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectCoach(trainId, date, fromStation, toStation, coachClass, fromOrder, toOrder, price) {
+      window.location.href = `/seats/${trainId}/${date}/${encodeURIComponent(fromStation)}/${encodeURIComponent(toStation)}/${coachClass}/${price}`;
+    }
+  </script>
+
+  <!-- Route Display Modal -->
+  <div class="route-modal-overlay" id="routeModalOverlay" onclick="if(event.target === this) closeRouteModal()">
+    <div class="route-modal" id="routeModal">
+      <div class="modal-header">
+        <h3 id="routeModalTitle">Train Route</h3>
+        <button class="modal-close-btn" onclick="closeRouteModal()">&times;</button>
+      </div>
+      <div class="modal-body" id="routeModalBody">
+        <!-- Timeline dynamically injected here -->
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>

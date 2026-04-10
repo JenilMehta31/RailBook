@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seat Selection - RailBook</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', 'Segoe UI', sans-serif;
+      background: #f4f7f6; /* Soft solid background, no heavy gradient needed here for premium feel unless the main site has it */
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      color: #2c3e50;
+    }
+
+    /* Navbar */
+    .navbar {
+      background: #fff;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      padding: 1rem 2rem;
+    }
+    .nav-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .logo {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: #2c3e50;
+      margin: 0;
+      text-decoration: none;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      font-weight: 500;
+    }
+    .nav-links a { color: #e74c3c; text-decoration: none; }
+
+    /* Layout */
+    .premium-container {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 0 2rem;
+      display: grid;
+      grid-template-columns: 7fr 3fr;
+      gap: 2rem;
+    }
+
+    /* Cards */
+    .premium-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      border: 1px solid #e2e8f0;
+    }
+
+    /* Left Column Details */
+    .train-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px dashed #e2e8f0;
+      padding-bottom: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .train-title-area h2 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: #1a202c;
+      margin-bottom: 0.2rem;
+    }
+    .train-subtitle {
+      color: #718096;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    .coach-pill {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 0.6rem 1.2rem;
+      border-radius: 30px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      box-shadow: 0 4px 10px rgba(102, 126, 234, 0.3);
+    }
+
+    .journey-info {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+      background: #f8fafc;
+      padding: 1.5rem;
+      border-radius: 12px;
+    }
+    .info-block span {
+      display: block;
+      color: #718096;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      margin-bottom: 0.4rem;
+    }
+    .info-block strong {
+      display: block;
+      color: #2d3748;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    /* Seat Section */
+    .seat-section-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #2d3748;
+      margin-bottom: 1rem;
+    }
+    .legend {
+      display: flex;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+      color: #4a5568;
+      font-weight: 600;
+    }
+    .legend-box {
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+    }
+    .box-available { background: #fff; border: 2px solid #27ae60; }
+    .box-selected { background: #3498db; border: 2px solid #3498db; }
+    .box-booked { background: #cbd5e1; border: 2px solid #cbd5e1; }
+
+    /* The Grid */
+    .seats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 0.5fr 1fr 1fr; /* Middle is aisle */
+      row-gap: 1.2rem;   
+      column-gap: 1.2rem;
+      max-width: 450px;
+      margin: 0 auto;
+      padding: 2rem;
+      background: #f8fafc;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .seat {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      user-select: none;
+    }
+
+    .seat.available {
+      background: #fff;
+      color: #27ae60;
+      border: 2px solid #27ae60;
+    }
+    .seat.available:hover {
+      transform: scale(1.08);
+      box-shadow: 0 4px 12px rgba(39, 174, 96, 0.2);
+    }
+    .seat.selected {
+      background: #3498db;
+      color: white;
+      border: 2px solid #3498db;
+      transform: scale(1.05);
+      box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+    }
+    .seat.booked {
+      background: #cbd5e1;
+      color: #64748b;
+      border: 2px solid #cbd5e1;
+      cursor: not-allowed;
+    }
+
+    /* Right Column - Summary */
+    .summary-card {
+      position: sticky;
+      top: 2rem;
+    }
+    .summary-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #1a202c;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 2px solid #e2e8f0;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+      font-size: 0.95rem;
+      color: #4a5568;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    .summary-row strong { 
+      color: #2d3748; 
+      text-align: right; 
+      max-width: 65%;
+    }
+
+    .selected-seats-list {
+      background: #f8fafc;
+      padding: 1rem;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      margin: 1.5rem 0;
+      min-height: 60px;
+    }
+    .seats-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+    .seat-badge {
+      background: #ebf4ff;
+      color: #3182ce;
+      padding: 0.3rem 0.6rem;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 1.5rem 0;
+      padding-top: 1.5rem;
+      border-top: 2px dashed #cbd5e1;
+    }
+    .total-row span { font-size: 1.1rem; font-weight: 700; color: #4a5568; }
+    .total-price { font-size: 1.8rem; font-weight: 800; color: #27ae60; }
+
+    .btn-gradient {
+      width: 100%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 1.2rem;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 6px 15px rgba(102, 126, 234, 0.3);
+    }
+    .btn-gradient:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+    }
+    .btn-gradient:disabled {
+      background: #cbd5e1;
+      box-shadow: none;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-outline {
+      display: block;
+      text-align: center;
+      width: 100%;
+      background: transparent;
+      color: #718096;
+      border: 2px solid #e2e8f0;
+      padding: 1rem;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      text-decoration: none;
+      margin-top: 1rem;
+      transition: all 0.2s;
+    }
+    .btn-outline:hover {
+      background: #f8fafc;
+      color: #2d3748;
+      border-color: #cbd5e1;
+    }
+  </style>
+</head>
+<body style="background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('/images/train-bg.jpg') no-repeat center center fixed; background-size: cover; min-height: 100vh;">
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="/home" class="logo">🚂 RailBook</a>
+      <div class="nav-links">
+        <span>Welcome, <%= user.username ? user.username : user.email %></span>
+        <a href="/logout">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="premium-container">
+    <!-- LEFT COLUMN -->
+    <div class="premium-card">
+      <div class="train-header">
+        <div class="train-title-area">
+          <h2><%= train.train_name %></h2>
+          <div class="train-subtitle"><%= fromStation %> → <%= toStation %> &nbsp;•&nbsp; <%= train.distance %> km</div>
+        </div>
+        <div class="coach-pill"><%= train.className %> (<%= train.selectedClass %>)</div>
+      </div>
+
+      <div class="journey-info">
+        <div class="info-block">
+          <span>Departure</span>
+          <strong><%= train.departure_time %></strong>
+        </div>
+        <div class="info-block">
+          <span>Arrival</span>
+          <strong><%= train.arrival_time %></strong>
+        </div>
+        <div class="info-block">
+          <span>Date</span>
+          <strong><%= new Date(date).toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'}) %></strong>
+        </div>
+        <div class="info-block">
+          <span>Price Per Seat</span>
+          <strong style="color: #27ae60;">₹<%= train.price %></strong>
+        </div>
+      </div>
+
+      <div class="seat-section-title">Select Your Seats</div>
+      
+      <div class="legend">
+        <div class="legend-item"><div class="legend-box box-available"></div> Available</div>
+        <div class="legend-item"><div class="legend-box box-selected"></div> Selected</div>
+        <div class="legend-item"><div class="legend-box box-booked"></div> Booked</div>
+      </div>
+
+      <div class="seats-grid" id="seatsGrid">
+        <% 
+          let colCount = 0;
+          seats.forEach(seat => { 
+            const statusClass = seat.is_booked ? 'booked' : 'available';
+        %>
+          <div class="seat <%= statusClass %>" 
+               data-id="<%= seat.id %>" 
+               data-number="<%= seat.seat_number %>"
+               <% if(!seat.is_booked) { %> onclick="toggleSeat('<%= seat.id %>', '<%= seat.seat_number %>')" <% } %>>
+            <%= seat.seat_number %>
+          </div>
+          <% 
+            colCount++;
+            if (colCount % 4 === 2) { 
+              // Inject a blank div for the aisle after 2nd seat
+          %>
+            <div></div> 
+          <% } %>
+        <% }); %>
+      </div>
+
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div class="premium-card summary-card">
+      <div class="summary-title">Booking Summary</div>
+      
+      <div class="summary-row">
+        <span>Journey</span>
+        <strong><%= fromStation %> to <%= toStation %></strong>
+      </div>
+      <div class="summary-row">
+        <span>Coach Class</span>
+        <strong><%= train.className %></strong>
+      </div>
+      <div class="summary-row">
+        <span>Price per seat</span>
+        <strong>₹<%= train.price %></strong>
+      </div>
+      
+      <div class="selected-seats-list">
+        <div style="font-size: 0.85rem; color: #718096; font-weight: 700; text-transform: uppercase;">Selected Seats (<span id="seatCount">0</span>)</div>
+        <div class="seats-badges" id="seatsBadges">
+          <span style="color: #a0aec0; font-size: 0.9rem; font-weight: 500; margin-top: 0.3rem;">No seats selected</span>
+        </div>
+      </div>
+
+      <div class="total-row">
+        <span>Total Amount</span>
+        <div class="total-price" id="totalPriceDisplay">₹0</div>
+      </div>
+
+      <button id="payBtn" class="btn-gradient" disabled onclick="proceedToPayment()">Proceed to Payment</button>
+      <a href="/search" class="btn-outline">Back to Search</a>
+    </div>
+  </div>
+
+  <script>
+    let selectedSeatsArr = [];
+    const trainId = '<%= trainId %>';
+    const date = '<%= date %>';
+    const fromStation = '<%= fromStation %>';
+    const toStation = '<%= toStation %>';
+    const fromOrder = <%= fromOrder %>;
+    const toOrder = <%= toOrder %>;
+    const coachClass = '<%= train.selectedClass %>';
+    const pricePerSeat = <%= train.price %>;
+
+    function toggleSeat(id, number) {
+      const seatElement = document.querySelector(`.seat[data-id="${id}"]`);
+      if(seatElement.classList.contains('booked')) return; // Just in case
+
+      const index = selectedSeatsArr.findIndex(s => s.id === id);
+      
+      if (index > -1) {
+        selectedSeatsArr.splice(index, 1);
+        seatElement.classList.remove('selected');
+      } else {
+        selectedSeatsArr.push({ id, number });
+        seatElement.classList.add('selected');
+        // Small pop animation reset
+        seatElement.style.transform = 'scale(0.9)';
+        setTimeout(() => seatElement.style.transform = '', 100);
+      }
+      
+      updateSummaryUI();
+    }
+
+    function updateSummaryUI() {
+      const count = selectedSeatsArr.length;
+      document.getElementById('seatCount').textContent = count;
+      
+      const totalPrice = count * pricePerSeat;
+      document.getElementById('totalPriceDisplay').textContent = '₹' + totalPrice;
+      
+      const badgesContainer = document.getElementById('seatsBadges');
+      if (count > 0) {
+        badgesContainer.innerHTML = selectedSeatsArr.map(s => `<span class="seat-badge">${s.number}</span>`).join('');
+        document.getElementById('payBtn').disabled = false;
+      } else {
+        badgesContainer.innerHTML = '<span style="color: #a0aec0; font-size: 0.9rem; font-weight: 500; margin-top: 0.3rem;">No seats selected</span>';
+        document.getElementById('payBtn').disabled = true;
+      }
+    }
+
+    function proceedToPayment() {
+      if (selectedSeatsArr.length === 0) return;
+      
+      const seatIds = selectedSeatsArr.map(s => s.id).join(',');
+      window.location.href = `/passenger-details/${trainId}/${date}/${encodeURIComponent(fromStation)}/${encodeURIComponent(toStation)}/${coachClass}/${pricePerSeat}/${seatIds}?fromOrder=${fromOrder}&toOrder=${toOrder}`;
+    }
+  </script>
+</body>
+</html>

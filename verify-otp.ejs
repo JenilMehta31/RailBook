@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify OTP - RailBook</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/auth.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+        }
+
+        .otp-card {
+            max-width: 440px;
+            margin: 3rem auto;
+            background: #fff;
+            border-radius: 16px;
+            padding: 2.5rem 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+            text-align: center;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .otp-icon {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            display: inline-block;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        .otp-card h3 {
+            color: #2c3e50;
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .otp-subtitle {
+            color: #7f8c8d;
+            font-size: 0.95rem;
+            margin-bottom: 2rem;
+            line-height: 1.5;
+        }
+
+        .mobile-display {
+            display: inline-block;
+            background: #eef2ff;
+            color: #667eea;
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+            padding: 0.3rem 0.8rem;
+            border-radius: 6px;
+            letter-spacing: 2px;
+        }
+
+        /* OTP Input Boxes */
+        .otp-inputs {
+            display: flex;
+            justify-content: center;
+            gap: 0.6rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .otp-inputs input {
+            width: 50px;
+            height: 56px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            outline: none;
+            transition: all 0.25s;
+            color: #2c3e50;
+            background: #f8f9fa;
+        }
+
+        .otp-inputs input:focus {
+            border-color: #667eea;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+            transform: scale(1.05);
+        }
+
+        .otp-inputs input.filled {
+            border-color: #27ae60;
+            background: #f0fff4;
+        }
+
+        /* Hidden real input for form submission */
+        #otpHidden {
+            display: none;
+        }
+
+        .msg-error {
+            background: #fff5f5;
+            color: #c53030;
+            padding: 0.8rem 1rem;
+            border-radius: 8px;
+            border: 1px solid #fed7d7;
+            margin-bottom: 1.2rem;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .msg-success {
+            background: #f0fff4;
+            color: #276749;
+            padding: 0.8rem 1rem;
+            border-radius: 8px;
+            border: 1px solid #c6f6d5;
+            margin-bottom: 1.2rem;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .verify-btn {
+            width: 100%;
+            padding: 0.9rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            letter-spacing: 0.5px;
+        }
+
+        .verify-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .verify-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .timer-bar {
+            margin-top: 1.5rem;
+            padding-top: 1.2rem;
+            border-top: 1px solid #ecf0f1;
+        }
+
+        .timer-text {
+            font-size: 0.88rem;
+            color: #7f8c8d;
+            margin-bottom: 0.8rem;
+        }
+
+        .timer-text strong {
+            color: #e74c3c;
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+        }
+
+        .resend-btn {
+            background: none;
+            border: 2px solid #667eea;
+            color: #667eea;
+            padding: 0.55rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+
+        .resend-btn:hover {
+            background: #667eea;
+            color: #fff;
+        }
+
+        .resend-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            border-color: #ccc;
+            color: #ccc;
+        }
+
+        .resend-btn:disabled:hover {
+            background: none;
+            color: #ccc;
+        }
+
+        .back-link {
+            display: block;
+            margin-top: 1.2rem;
+            color: #3498db;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+    <div class="nav-container">
+      <div class="logo-section">
+        <a href="/login" style="text-decoration:none;">
+          <h1 class="logo" style="margin:0;">🚂 RailBook</h1>
+        </a>
+        <div class="tagline">Safety | Security | Punctuality</div>
+      </div>
+
+      <div class="nav-right">
+        <div class="live-clock">
+          <div class="clock-time" id="liveTime">00:00:00</div>
+          <div class="clock-date" id="liveDate">Loading...</div>
+        </div>
+
+        <div class="nav-links">
+          <a href="/login">Login</a>
+          <span style="color: #7f8c8d;">|</span>
+          <a href="/register">Register</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+    <div class="auth-wrapper">
+        <div class="otp-card">
+            <div class="otp-icon">🔐</div>
+            <h3>OTP Verification</h3>
+            <p class="otp-subtitle">
+                Enter the 6-digit code sent to<br>
+                <span class="mobile-display">
+                    <%= mobile %>
+                </span>
+            </p>
+
+            <% if (message) { %>
+                <% if (message.includes('new OTP') || message.includes('sent')) { %>
+                    <div class="msg-success">
+                        <%= message %>
+                    </div>
+                    <% } else { %>
+                        <div class="msg-error">
+                            <%= message %>
+                        </div>
+                        <% } %>
+                            <% } %>
+
+                                <form method="POST" action="/verify-otp" id="otpForm">
+                                    <div class="otp-inputs">
+                                        <input type="text" maxlength="1" class="otp-box" data-index="0"
+                                            inputmode="numeric" autocomplete="one-time-code" autofocus>
+                                        <input type="text" maxlength="1" class="otp-box" data-index="1"
+                                            inputmode="numeric">
+                                        <input type="text" maxlength="1" class="otp-box" data-index="2"
+                                            inputmode="numeric">
+                                        <input type="text" maxlength="1" class="otp-box" data-index="3"
+                                            inputmode="numeric">
+                                        <input type="text" maxlength="1" class="otp-box" data-index="4"
+                                            inputmode="numeric">
+                                        <input type="text" maxlength="1" class="otp-box" data-index="5"
+                                            inputmode="numeric">
+                                    </div>
+                                    <input type="hidden" name="otp" id="otpHidden">
+                                    <button type="submit" class="verify-btn" id="verifyBtn" disabled>Verify &
+                                        Login</button>
+                                </form>
+
+                                <div class="timer-bar">
+                                    <p class="timer-text">
+                                        OTP valid for <strong id="timer">
+                                            <%= expiryMinutes %>:00
+                                        </strong>
+                                    </p>
+                                    <form method="POST" action="/resend-otp" style="display:inline;">
+                                        <button type="submit" class="resend-btn" id="resendBtn" disabled>Resend
+                                            OTP</button>
+                                    </form>
+                                </div>
+
+                                <a href="/login" class="back-link">← Back to Login</a>
+        </div>
+    </div>
+
+    <script>
+        // ===== OTP Input Logic =====
+        const boxes = document.querySelectorAll('.otp-box');
+        const hiddenInput = document.getElementById('otpHidden');
+        const verifyBtn = document.getElementById('verifyBtn');
+
+        function updateHidden() {
+            let otp = '';
+            boxes.forEach(b => { otp += b.value; });
+            hiddenInput.value = otp;
+            verifyBtn.disabled = otp.length !== 6;
+        }
+
+        boxes.forEach((box, i) => {
+            box.addEventListener('input', (e) => {
+                const val = e.target.value.replace(/\D/g, '');
+                e.target.value = val.slice(0, 1);
+
+                if (val && i < boxes.length - 1) {
+                    boxes[i + 1].focus();
+                }
+
+                e.target.classList.toggle('filled', !!val);
+                updateHidden();
+            });
+
+            box.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace' && !box.value && i > 0) {
+                    boxes[i - 1].focus();
+                    boxes[i - 1].value = '';
+                    boxes[i - 1].classList.remove('filled');
+                    updateHidden();
+                }
+            });
+
+            box.addEventListener('paste', (e) => {
+                e.preventDefault();
+                const pasted = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 6);
+                pasted.split('').forEach((ch, idx) => {
+                    if (boxes[idx]) {
+                        boxes[idx].value = ch;
+                        boxes[idx].classList.add('filled');
+                    }
+                });
+                if (pasted.length > 0 && pasted.length <= 6) {
+                    boxes[Math.min(pasted.length, 5)].focus();
+                }
+                updateHidden();
+            });
+        });
+
+        // ===== Countdown Timer =====
+        const timerEl = document.getElementById('timer');
+        const resendBtn = document.getElementById('resendBtn');
+        let totalSeconds = <%= expiryMinutes %> * 60;
+
+        const countdown = setInterval(() => {
+            totalSeconds--;
+            if (totalSeconds <= 0) {
+                clearInterval(countdown);
+                timerEl.textContent = '0:00';
+                timerEl.style.color = '#e74c3c';
+                resendBtn.disabled = false;
+                return;
+            }
+            const m = Math.floor(totalSeconds / 60);
+            const s = totalSeconds % 60;
+            timerEl.textContent = m + ':' + (s < 10 ? '0' : '') + s;
+        }, 1000);
+
+        // Enable resend after 30 seconds
+        setTimeout(() => { resendBtn.disabled = false; }, 30000);
+    </script>
+
+  <script>
+    function updateClock() {
+      const now = new Date();
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+      const timeEl = document.getElementById('liveTime');
+      if (timeEl) timeEl.textContent = `${hours}:${minutes}:${seconds}`;
+      const options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
+      const dateEl = document.getElementById('liveDate');
+      if (dateEl) dateEl.textContent = now.toLocaleDateString('en-IN', options);
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+  </script>
+</body>
+
+</html>
